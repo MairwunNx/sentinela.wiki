@@ -6,11 +6,30 @@ Sentinela guards your home in one of five modes. It keeps the mode in its databa
 |---|---|
 | `DISARMED` | Nothing is pulled or recorded. Events only reach the log |
 | `ARMING` | The exit delay runs: time to leave. The streams already run |
-| `ARMED` | A person or an opened door raises the alarm, or the entry delay in an entry zone |
+| `ARMED` | An alarm trigger raises the alarm, or the entry delay in an entry zone |
 | `ENTRY_DELAY` | Someone came in by the door: time to disarm. An intrusion in another zone cuts it short |
 | `ALARM` | Only disarming ends it |
 
-Motion and sound alone don't move the mode yet: they're kept as events while the home is guarded, and the incidents link them up later.
+## What raises the alarm
+
+By default a person and an opened door (a contact sensor) raise the alarm. Motion and sound are only kept as events while the home is guarded, since light, pets, and the street set them off. Choose your own set in [Configuration](Configuration):
+
+```toml
+[alarm]
+triggers = ["person", "contact", "motion"]   # from motion, person, sound, contact
+```
+
+The bot and the web app change the set while Sentinela runs, and the choice survives restarts. Until they take it, the machine itself does:
+
+```sh
+docker exec sentinela curl -s localhost:8080/local/triggers
+docker exec sentinela curl -s -X PUT -H 'content-type: application/json' \
+  -d '{"triggers": ["person", "motion"]}' localhost:8080/local/triggers
+docker exec sentinela curl -s -X PUT -H 'content-type: application/json' \
+  -d '{"triggers": null}' localhost:8080/local/triggers     # back to the config's set
+```
+
+The answer says whether the set is `saved` or the `config`'s, and the journal records each change.
 
 ## Delays and the pause
 

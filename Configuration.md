@@ -82,6 +82,10 @@ incident_retention_days = 90    # how long an incident's recordings stay
 
 The keys come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. When the budget runs out, the oldest segments no incident holds go first.
 
+## Alarm triggers
+
+`alarm.triggers` lists what raises the alarm while the home is guarded: `person` and `contact` by default, `motion` and `sound` when you add them. [Guard](Guard) shows how to change the set while Sentinela runs.
+
 ## Database
 
 SQLite in `storage.data_dir` needs no settings. For PostgreSQL or MySQL, set the URL and keep the password in `DATABASE_PASSWORD`:
