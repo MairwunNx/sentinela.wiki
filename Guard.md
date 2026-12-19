@@ -37,6 +37,18 @@ The answer says whether the set is `saved` or the `config`'s, and the journal re
 
 A pause silences notifications for up to a day, while the guard keeps watching and recording. Disarming ends it.
 
+## The link home
+
+While the home is guarded, Sentinela keeps each camera's main stream and substream open in go2rtc. Disarmed, it lets go2rtc close them, so the cameras stream nowhere. Every 10 seconds it reads when each camera last sent a frame and a sound, connects to the camera's RTSP port through the tunnel, and pings your router at the tunnel's far end.
+
+- One camera silent for 30 seconds: an `offline` event of high severity, with the camera's name and what failed, the port or the frames.
+- Every camera and the router at once: one `offline` event, CRITICAL, “No link or no power at home”. Without a UPS a power cut takes the cameras and the router down together, and from the outside a cut, a cut cable, and a Wi-Fi jammer look the same. The last frames are on the server by then.
+- The link back: an `online` event that says how long it was gone.
+
+An outage lasts until a camera proves it's back: its port answers and a new frame comes. Sentinela keeps the outages in its database, so a restart neither repeats the alarm nor ends an outage by mistake. Disarmed, a silent camera is no outage. `[link]` in [Configuration](Configuration) sets the periods and the router.
+
+You arm with a camera out of reach only on purpose: `/local/arm` answers 409 and names the camera, and `/local/arm?confirm=true` arms without it. The journal notes which cameras were missing.
+
 ## The journal
 
 Every change lands in the `audit` table of the [database](Database), with its time and who made it: `bot`, `web`, `system` (a delay ended, someone was seen), or `local`. Starts and stops are there too, with the version, and a start after a crash says the last run didn't stop cleanly.
@@ -48,6 +60,7 @@ Until the bot and the web app take these commands, the service answers them on `
 ```sh
 docker exec sentinela curl -s localhost:8080/local/mode
 docker exec sentinela curl -s -X POST localhost:8080/local/arm
+docker exec sentinela curl -s -X POST 'localhost:8080/local/arm?confirm=true'   # arm with a camera out of reach
 docker exec sentinela curl -s -X POST localhost:8080/local/disarm
 docker exec sentinela curl -s -X POST -H 'content-type: application/json' -d '{"minutes": 30}' localhost:8080/local/pause
 docker exec sentinela curl -s -X POST -H 'content-type: application/json' \
@@ -58,10 +71,10 @@ docker exec sentinela curl -s -X POST -H 'content-type: application/json' \
 
 ## Metrics
 
-`GET /metrics` answers on its own port, `metrics.port` (9464 by default), in Prometheus' format: the mode, the changes of mode, and the events by kind. Let Prometheus read it inside your Docker network and never publish the port: the metrics show whether anyone is home. The public `/health` only says the service runs and its version.
+`GET /metrics` answers on its own port, `metrics.port` (9464 by default), in Prometheus' format: the mode, the changes of mode, the events by kind, and the link: `sentinela_camera_up`, `sentinela_camera_rtsp_up`, `sentinela_camera_frame_age_seconds`, and `sentinela_camera_sound_age_seconds` for each camera, `sentinela_router_up`, `sentinela_link_lost`, and `sentinela_heartbeat_up`. Let Prometheus read it inside your Docker network and never publish the port: the metrics show whether anyone is home. The public `/health` only says the service runs and its version.
 
 ## Updates and restarts
 
-`docker stop` sends `SIGTERM`: Sentinela stops taking requests, closes what it records, notes a clean stop, and exits within a second. When it starts again, it takes the mode back, starts the streams if the home is guarded, and ends any delay that ran out meanwhile. After an update it sends no message: the journal notes which version each start ran.
+`docker stop` sends `SIGTERM`: Sentinela stops taking requests, closes what it records, notes a clean stop, and exits within a second. The streams stay open in go2rtc over the restart, so no frame is lost. When it starts again, it takes the mode back, opens the streams if the home is guarded, and ends any delay that ran out meanwhile. After an update it sends no message: the journal notes which version each start ran.
 
 The database only grows forward: a release adds tables and columns, and only a later one drops what nobody reads. So the previous release still opens the database after a rollback, and leaves the newer additions untouched.

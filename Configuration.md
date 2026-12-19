@@ -32,6 +32,7 @@ Some variables work under their own names:
 | `TELEGRAM_LOGIN_SECRET` | `telegram.login_secret` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | `storage.access_key_id`, `storage.secret_access_key` |
 | `DATABASE_URL`, `DATABASE_PASSWORD` | `database.url`, `database.password` |
+| `HEARTBEAT_URL` | `link.heartbeat_url` |
 | `CAMERAS` | the cameras' addresses: `hallway=192.168.1.20,garden=192.168.1.21` |
 
 `CAMERAS` is the same list the [tunnel](Tunnel) reads. A camera the file names gets the address from it and keeps its other fields, and a camera the file lacks joins with the defaults. An empty variable counts as unset.
@@ -99,6 +100,21 @@ snapshot_keep = 28    # how many copies the bucket keeps
 ```
 
 [Database](Database) explains the volume, the snapshots, and how to restore one.
+
+## Link
+
+`[link]` sets how Sentinela watches the way to your home. [Guard](Guard) explains what it does with what it sees.
+
+```toml
+[link]
+go2rtc_url = "http://127.0.0.1:1984"  # go2rtc's API, on localhost in the tunnel's network namespace
+check_seconds = 10                    # how often each camera and the router are checked
+lost_seconds = 30                     # silence before a camera or the router counts as lost
+router = "10.77.0.2"                  # the router's tunnel address. Empty: only the cameras are checked
+heartbeat_seconds = 60                # how often HEARTBEAT_URL is called
+```
+
+`lost_seconds` must cover at least two checks, so one late answer never counts as a lost link. The router must answer a ping from the tunnel: [Tunnel](Tunnel) shows the firewall line. `HEARTBEAT_URL` is a URL Sentinela calls while it runs, such as a [healthchecks.io](https://healthchecks.io) check: when the calls stop, that service warns you, even if the whole server is gone. Keep it in the environment, since anyone with the URL can ping it.
 
 ## Cameras
 

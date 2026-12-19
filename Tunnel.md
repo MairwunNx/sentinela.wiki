@@ -1,6 +1,6 @@
 # Tunnel
 
-Sentinela reaches your cameras through a WireGuard tunnel that your router opens to the server, so you open no port at home. `deploy/compose.yaml` runs WireGuard (`wg`) and go2rtc in one network namespace: only they see your home network. The server publishes one port, UDP 51820.
+Sentinela reaches your cameras through a WireGuard tunnel that your router opens to the server, so you open no port at home. `deploy/compose.yaml` runs WireGuard (`wg`), go2rtc, and Sentinela in one network namespace: only they see your home network. Sentinela reaches go2rtc's API on localhost, and the cameras and the router through the tunnel for its [link check](Guard#the-link-home). The server publishes one port, UDP 51820.
 
 ## Set it up
 
@@ -16,7 +16,7 @@ Sentinela reaches your cameras through a WireGuard tunnel that your router opens
 
 - The tunnel lets exactly these addresses through, plus the router's tunnel address. Nothing comes in through the tunnel unless the server asked for it.
 - Each camera gets two streams: `hallway` (the main stream) and `hallway-sub` (the substream).
-- go2rtc dials a camera only when someone asks for its stream. A camera that is off fails only its own streams.
+- go2rtc dials a camera only when someone asks for its stream. Sentinela asks for both streams while the home is guarded and lets go2rtc close them when you disarm. A camera that is off fails only its own streams.
 - A mistake in the list, such as a bad name or address, stops the stack with a clear message in the log instead of skipping the camera.
 
 `CAMERAS` assumes Tapo's RTSP paths, `stream1` and `stream2`. A camera with other paths goes into `go2rtc.yaml` under `streams:`, and its address into `CAMERAS` too, so the tunnel lets it through.
@@ -40,6 +40,7 @@ exit
 access-list _WEBADMIN_Wireguard0
 permit tcp 10.77.0.1 255.255.255.255 192.168.1.20 255.255.255.255 port eq 554
 permit tcp 10.77.0.1 255.255.255.255 192.168.1.20 255.255.255.255 port eq 2020
+permit icmp 10.77.0.1 255.255.255.255 10.77.0.2 255.255.255.255
 deny ip 0.0.0.0 0.0.0.0 0.0.0.0 0.0.0.0
 exit
 interface Wireguard0
@@ -51,7 +52,7 @@ show interface Wireguard0
 ```
 
 - The router creates the key pair with the interface: `show interface Wireguard0` prints its public key, the value for `WG_PEER_PUBLIC_KEY`.
-- Add a pair of `permit` lines for each camera. The server reaches RTSP (554) and ONVIF (2020) of your cameras and nothing else: not the router, not the rest of your network.
+- Add a pair of `permit` lines for each camera. The server reaches RTSP (554) and ONVIF (2020) of your cameras and nothing else: not the rest of your network. The `permit icmp` line lets it ping the router's tunnel address, which tells a dead camera from a dead home. Leave it out and set no `link.router`, and only the cameras are checked.
 - Don't tick “Use for accessing the Internet”: the tunnel carries only the cameras. The web interface shows the same settings under “Other connections” and “Firewall”.
 
 A transparent proxy on the router, such as sing-box with `redirect` and `tproxy`, usually skips private addresses, so it leaves the camera traffic alone. If it also proxies the router's own traffic, exclude the server's address, or every proxy restart drops the tunnel until the next keepalive.
