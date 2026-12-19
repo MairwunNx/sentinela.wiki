@@ -123,11 +123,12 @@ The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for t
 
 ## Telegram users
 
-The bot serves a list of people. Each gives a numeric `id` or a `username` (5–32 letters, digits, and underscores, with or without the @), and a role: `admin` arms, disarms, and watches, `viewer` gets the alerts and watches.
+The bot serves a list of people. Each gives a numeric `id` or a `username` (5–32 letters, digits, and underscores, with or without the @), and a role: `admin` arms, disarms, and watches, `viewer` gets the alerts and watches. `language` (`en`, `es`, or `ru`) and `min_severity` (`info`, `warning`, or `critical`) choose how the alerts come: [Notifications](Notifications) explains them, with `[notify]` and the webhooks.
 
 ```toml
 [[telegram.users]]
 id = 123456789
+language = "ru"
 
 [[telegram.users]]
 username = "@partner_name"

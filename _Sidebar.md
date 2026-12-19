@@ -4,6 +4,7 @@
 - [Configuration](Configuration)
 - [Database](Database)
 - [Guard](Guard)
+- [Notifications](Notifications)
 - [Tunnel](Tunnel)
 
 **Work on it**
