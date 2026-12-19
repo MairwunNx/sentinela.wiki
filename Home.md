@@ -10,5 +10,5 @@ Sentinela guards your home with ordinary RTSP cameras. While you're away it pull
 
 ## Work on it
 
-- [Development](Development): build and run the server, the web app, and the image.
+- [Development](Development): build and run the server, the web app, and the image, and release a version.
 - [Telegram sign-in for agents](Telegram-sign-in-for-agents): let a coding agent test the bot from your own Telegram account.

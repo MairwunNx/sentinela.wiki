@@ -22,3 +22,16 @@ During UI work, run `bun run dev` in `web/`: Vite serves the app on port 5173 an
 - Web app: `bun run check` in `web/`.
 
 CI runs the same checks on every push and pull request, builds the image, and waits for `/health` to answer.
+
+## Release a version
+
+1. Set the version in `Cargo.toml` and run `cargo build` so `Cargo.lock` follows: the binary reports this version in `/health`, the log, and `/metrics`. Write the version's `## <version>` section in `CHANGELOG.md`, push to `main`, and let CI pass.
+2. Open Actions → Release → Run workflow and fill in the fields:
+   - `version`, like `0.2.0`: required.
+   - `changelog`: the notes in Markdown. Leave it empty to take the version's section from `CHANGELOG.md`. With neither, the release stops.
+   - `ship`: on by default, deploys the release to my server.
+3. The workflow stops if the version isn't like `0.2.0` or `0.2.0-rc.1`, if `v<version>` is out already, if `Cargo.toml` says another version, or if CI hasn't passed on the commit. A run that is still going counts as not passed: wait for it and run the release again.
+4. It builds the image on an amd64 and an arm64 runner and pushes `ghcr.io/mairwunnx/sentinela:<version>`, never `latest`. Then it tags the commit `v<version>` and publishes the GitHub release with the notes and the `docker pull` line.
+5. With `ship` on, it starts `ship.yml` in my infrastructure repository, which pins the stack to the new version and pushes, and the push deploys it. Without the `FAMILY_ACTIONS_TOKEN` secret the job warns and the server keeps its version.
+
+Nothing waits for a quiet moment, checks the server after the deploy, or rolls back: CI is the only gate, and the service survives a restart in any mode. `scripts/release-notes.sh <version>` prints the notes a release would get.
