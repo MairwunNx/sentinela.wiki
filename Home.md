@@ -1,0 +1,12 @@
+# Sentinela
+
+Sentinela guards your home with ordinary RTSP cameras. While you're away it pulls their streams to your server, keeps the last hours of recordings, and tells you in Telegram when someone walks in.
+
+## Set it up
+
+- [Tunnel](Tunnel): reach the cameras at home from your server through WireGuard, without opening a port at home.
+
+## Work on it
+
+- [Development](Development): build and run the server, the web app, and the image.
+- [Telegram sign-in for agents](Telegram-sign-in-for-agents): let a coding agent test the bot from your own Telegram account.
