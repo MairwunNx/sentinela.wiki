@@ -62,6 +62,6 @@ docker exec sentinela curl -s -X POST -H 'content-type: application/json' \
 
 ## Updates and restarts
 
-`docker stop` sends `SIGTERM`: Sentinela stops taking requests, closes what it records, notes a clean stop, and exits within a second. When it starts again, it takes the mode back, starts the streams if the home is guarded, ends any delay that ran out meanwhile, and after an update tells you “Sentinela 0.1.0 → 0.1.1: the guard held, mode ARMED”.
+`docker stop` sends `SIGTERM`: Sentinela stops taking requests, closes what it records, notes a clean stop, and exits within a second. When it starts again, it takes the mode back, starts the streams if the home is guarded, and ends any delay that ran out meanwhile. After an update it sends no message: the journal notes which version each start ran.
 
 The database only grows forward: a release adds tables and columns, and only a later one drops what nobody reads. So the previous release still opens the database after a rollback, and leaves the newer additions untouched.
