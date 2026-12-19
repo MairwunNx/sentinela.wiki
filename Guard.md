@@ -20,7 +20,7 @@ A pause silences notifications for up to a day, while the guard keeps watching a
 
 ## The journal
 
-Every change lands in the `audit` table of `sentinela.db`, with its time and who made it: `bot`, `web`, `system` (a delay ended, someone was seen), or `local`. Starts and stops are there too, with the version, and a start after a crash says the last run didn't stop cleanly.
+Every change lands in the `audit` table of the [database](Database), with its time and who made it: `bot`, `web`, `system` (a delay ended, someone was seen), or `local`. Starts and stops are there too, with the version, and a start after a crash says the last run didn't stop cleanly.
 
 ## Commands on the machine itself
 

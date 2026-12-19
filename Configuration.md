@@ -30,6 +30,7 @@ Some variables work under their own names:
 | `CAMERA_USER`, `CAMERA_PASSWORD` | `camera_account.user`, `camera_account.password` |
 | `TELEGRAM_BOT_TOKEN` | `telegram.bot_token` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | `storage.access_key_id`, `storage.secret_access_key` |
+| `DATABASE_URL`, `DATABASE_PASSWORD` | `database.url`, `database.password` |
 | `CAMERAS` | the cameras' addresses: `hallway=192.168.1.20,garden=192.168.1.21` |
 
 `CAMERAS` is the same list the [tunnel](Tunnel) reads. A camera the file names gets the address from it and keeps its other fields, and a camera the file lacks joins with the defaults. An empty variable counts as unset.
@@ -51,7 +52,7 @@ Text that lands where a number or a switch belongs becomes one: `port = "${PORT:
 
 ## Secrets
 
-Keep the bot's token, the cameras' password, and the bucket's keys out of the file: put them in the environment under their own names, or name any variable with `${…}`. The log, the errors, and `sentinela config check` never show a secret's value: the check prints `set …1234` or `unset`, and a password inside a camera's URL becomes `…`.
+Keep the bot's token, the cameras' password, the bucket's keys, and the database's password out of the file: put them in the environment under their own names, or name any variable with `${…}`. The log, the errors, and `sentinela config check` never show a secret's value: the check prints `set …1234` or `unset`, and a password inside a camera's URL becomes `…`.
 
 ## Profiles
 
@@ -80,6 +81,19 @@ incident_retention_days = 90    # how long an incident's recordings stay
 ```
 
 The keys come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. When the budget runs out, the oldest segments no incident holds go first.
+
+## Database
+
+SQLite in `storage.data_dir` needs no settings. For PostgreSQL or MySQL, set the URL and keep the password in `DATABASE_PASSWORD`:
+
+```toml
+[database]
+url = "postgres://sentinela@db.example.com:5432/sentinela"   # empty: sentinela.db in data_dir
+snapshot_hours = 6    # SQLite only: a copy to the bucket, 0 turns it off
+snapshot_keep = 28    # how many copies the bucket keeps
+```
+
+[Database](Database) explains the volume, the snapshots, and how to restore one.
 
 ## Cameras
 

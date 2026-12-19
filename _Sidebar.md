@@ -2,6 +2,7 @@
 
 **Set it up**
 - [Configuration](Configuration)
+- [Database](Database)
 - [Guard](Guard)
 - [Tunnel](Tunnel)
 
