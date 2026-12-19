@@ -103,11 +103,10 @@ snapshot_keep = 28    # how many copies the bucket keeps
 
 ## Link
 
-`[link]` sets how Sentinela watches the way to your home. [Guard](Guard) explains what it does with what it sees.
+`[link]` sets how Sentinela watches the way to your home, and `go2rtc.url` where it opens the streams. [Guard](Guard) explains what it does with what it sees.
 
 ```toml
 [link]
-go2rtc_url = "http://127.0.0.1:1984"  # go2rtc's API, on localhost in the tunnel's network namespace
 check_seconds = 10                    # how often each camera and the router are checked
 lost_seconds = 30                     # silence before a camera or the router counts as lost
 router = "10.77.0.2"                  # the router's tunnel address. Empty: only the cameras are checked
@@ -164,7 +163,7 @@ init_data_max_age_seconds = 3600         # 60–86400: how old the Mini App's la
 client_ip_header = "CF-Connecting-IP"    # only behind a proxy nobody can get around
 
 [go2rtc]
-url = "http://wg:1984"                   # empty: no live video and no snapshots
+url = "http://wg:1984"                   # empty: no live video, no snapshots, and no streams while guarded
 ```
 
 The people of `telegram.users` sign in with their roles, so the web app needs no list of its own.
