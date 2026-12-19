@@ -2,6 +2,7 @@
 
 **Set it up**
 - [Configuration](Configuration)
+- [Guard](Guard)
 - [Tunnel](Tunnel)
 
 **Work on it**

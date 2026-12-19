@@ -8,6 +8,8 @@ Sentinela is one Rust binary that serves the API and the web app. The web app is
 2. Run the server: `cargo run`. It listens on port 8080, and `SENTINELA_PORT` changes it. For more settings, copy `sentinela.example.toml` to `sentinela.toml` (git ignores it): [Configuration](Configuration) explains every source, and `cargo run -- config check` shows what the server would run with.
 3. Check it: `curl localhost:8080/health` answers `{"status":"ok","version":"0.1.0"}`. Every other path serves the web app.
 
+The server keeps its database in `data/sentinela.db` (`storage.data_dir`) and serves `/metrics` on port 9464. [Guard](Guard) lists the `/local/…` commands that arm, disarm, and send events by hand.
+
 During UI work, run `bun run dev` in `web/`: Vite serves the app on port 5173 and passes the API on to port 8080.
 
 ## Build the image
