@@ -29,6 +29,7 @@ Some variables work under their own names:
 | `SENTINELA_PORT` | `server.port` |
 | `CAMERA_USER`, `CAMERA_PASSWORD` | `camera_account.user`, `camera_account.password` |
 | `TELEGRAM_BOT_TOKEN` | `telegram.bot_token` |
+| `TELEGRAM_LOGIN_SECRET` | `telegram.login_secret` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | `storage.access_key_id`, `storage.secret_access_key` |
 | `DATABASE_URL`, `DATABASE_PASSWORD` | `database.url`, `database.password` |
 | `CAMERAS` | the cameras' addresses: `hallway=192.168.1.20,garden=192.168.1.21` |
@@ -52,7 +53,7 @@ Text that lands where a number or a switch belongs becomes one: `port = "${PORT:
 
 ## Secrets
 
-Keep the bot's token, the cameras' password, the bucket's keys, and the database's password out of the file: put them in the environment under their own names, or name any variable with `${…}`. The log, the errors, and `sentinela config check` never show a secret's value: the check prints `set …1234` or `unset`, and a password inside a camera's URL becomes `…`.
+Keep the bot's token, its login secret, the cameras' password, the bucket's keys, and the database's password out of the file: put them in the environment under their own names, or name any variable with `${…}`. The log, the errors, and `sentinela config check` never show a secret's value: the check prints `set …1234` or `unset`, and a password inside a camera's URL becomes `…`.
 
 ## Profiles
 
@@ -134,6 +135,23 @@ language = "ru"
 username = "@partner_name"
 role = "viewer"
 ```
+
+## Web
+
+`[web]` sets up the sign-in to the [web app](Web), `[go2rtc]` where its live video comes from.
+
+```toml
+[web]
+public_url = "https://sec.example.com"   # the sign-in in a browser needs it, and TELEGRAM_LOGIN_SECRET
+session_days = 30                        # 1–365
+init_data_max_age_seconds = 3600         # 60–86400: how old the Mini App's launch data may be
+client_ip_header = "CF-Connecting-IP"    # only behind a proxy nobody can get around
+
+[go2rtc]
+url = "http://wg:1984"                   # empty: no live video and no snapshots
+```
+
+The people of `telegram.users` sign in with their roles, so the web app needs no list of its own.
 
 ## Check it
 

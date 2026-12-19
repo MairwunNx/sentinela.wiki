@@ -1,0 +1,57 @@
+# Web
+
+The web app opens two ways: as a site in any browser, and as a Mini App inside Telegram. Both sign in with Telegram, and both let in only the people of [`telegram.users`](Configuration#telegram-users), with the same role: `admin` arms, disarms, pauses, and watches, `viewer` watches and changes nothing.
+
+Without a sign-in the site shows the sign-in page for every path and nothing else: no script of the app, no API answer but 401.
+
+## Sign in from the Mini App
+
+Inside Telegram the sign-in needs no click. Telegram hands the Mini App its launch data, signed with the bot's token, and Sentinela checks the signature and that Telegram signed it no longer than `web.init_data_max_age_seconds` ago (an hour by default). The bot's token is all it needs.
+
+Telegram Web runs a Mini App in a frame of its own site, where browsers keep no cookie for Sentinela. Open the Mini App from the Telegram app on your phone or computer instead: the sign-in page says so when it happens.
+
+## Sign in from a browser
+
+In a browser the button leads to Telegram's own sign-in page (Telegram Login with OpenID Connect). Telegram asks you to confirm in the app, then sends the browser back with a code, and Sentinela trades it for an `id_token` signed with Telegram's keys. It needs three things:
+
+1. `web.public_url`: the address people open, such as `https://sec.example.com`.
+2. In @BotFather, your bot, **Bot Settings → Login Widget**: add `https://sec.example.com` and `https://sec.example.com/api/auth/telegram/callback` to the allowed URLs. Keep the signing algorithm at RS256 under **Advanced**.
+3. The **Client Secret** that BotFather shows there, in `TELEGRAM_LOGIN_SECRET`. The client ID is your bot's number, the part of its token before the colon.
+
+Without all three only the Mini App signs in, and the button explains why.
+
+## Sessions
+
+A sign-in lasts `web.session_days` (30 by default). The browser holds a random token in an HttpOnly, Secure, SameSite=Lax cookie, and the database keeps only its SHA-256, so a copy of the database opens no session. Take someone off `telegram.users` and restart: their sessions stop at the next request. A changed role applies at the next request too.
+
+The API refuses a request that another site's page started. Each change (POST, PUT) also needs the `X-CSRF-Token` header with the token from `GET /api/me`. Sign-in attempts are limited to 10 a minute from one address and 60 a minute in all, then the answer is 429.
+
+Behind a proxy every visitor seems to come from the proxy's address. Name the header that carries the real one in `web.client_ip_header`, such as `CF-Connecting-IP` behind Cloudflare, but only when nobody can reach Sentinela around the proxy: a visitor can set any header.
+
+## Live video
+
+The browser watches a camera through Sentinela: MSE over a WebSocket, which passes through Cloudflare Tunnel where WebRTC doesn't. Sentinela checks the session, opens the stream in go2rtc, and passes the fragments of MP4 on, so go2rtc stays unpublished. Set `go2rtc.url` to its API, `http://wg:1984` in the stack of `deploy/compose.yaml`.
+
+The cameras show nothing while the home is disarmed: live video and snapshots answer 409 until you arm. The journal notes each look with the camera and the person.
+
+## API
+
+Every path but the sign-in needs a session. Times are milliseconds since the Unix epoch.
+
+| Request | Who | What it does |
+|---|---|---|
+| `POST /api/auth/mini-app` `{"init_data": "…"}` | anyone | signs in with the Mini App's launch data |
+| `GET /api/auth/telegram` | anyone | starts the sign-in in a browser |
+| `GET /api/auth/telegram/callback` | Telegram | finishes it |
+| `POST /api/auth/sign-out` | signed in | ends the session |
+| `GET /api/me` | signed in | who you are, your role, and the CSRF token |
+| `GET /api/mode` | signed in | the guard's mode, its delays, and the pause |
+| `POST /api/mode/arm`, `POST /api/mode/disarm` | admin | arms or disarms |
+| `POST /api/mode/pause` `{"minutes": 30}` | admin | silences the alerts, 0 ends the pause |
+| `GET /api/triggers`, `PUT /api/triggers` `{"triggers": ["person"]}` | signed in, admin to change | what raises the alarm ([Guard](Guard)) |
+| `GET /api/cameras` | signed in | the cameras: name, zones, on or off, whether they turn |
+| `GET /api/cameras/{name}/snapshot?sub=true` | signed in | a JPEG of the main stream, or of the substream |
+| `GET /api/cameras/{name}/live?sub=true` | signed in | a WebSocket: send `{"type":"mse","value":"avc,mp4a"}`, get the MIME type, then MP4 |
+| `GET /api/incidents?before=…&limit=20` | signed in | incidents, newest first |
+
+The cameras' link status, the tunnel's, clips, and calibration come with the tasks that bring them.
