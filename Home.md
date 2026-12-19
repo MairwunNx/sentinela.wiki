@@ -4,6 +4,7 @@ Sentinela guards your home with ordinary RTSP cameras. While you're away it pull
 
 ## Set it up
 
+- [Configuration](Configuration): one `sentinela.toml` for every setting, the environment over it, and how to check both.
 - [Tunnel](Tunnel): reach the cameras at home from your server through WireGuard, without opening a port at home.
 
 ## Work on it

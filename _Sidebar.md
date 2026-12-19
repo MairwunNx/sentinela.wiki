@@ -1,6 +1,7 @@
 **[Home](Home)**
 
 **Set it up**
+- [Configuration](Configuration)
 - [Tunnel](Tunnel)
 
 **Work on it**
