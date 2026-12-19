@@ -17,7 +17,7 @@ Start from [`sentinela.example.toml`](https://github.com/MairwunNx/sentinela/blo
 Any key has a variable: `SENTINELA__`, then the path in capitals with a double underscore between the parts. A number picks an item of a list.
 
 ```sh
-SENTINELA__RECORDING__BUDGET_GB=40
+SENTINELA__STORAGE__BUDGET_GB=40
 SENTINELA__ARMING__ENTRY_ZONES=entry,hall     # a list as comma-separated text
 SENTINELA__CAMERAS__0__ENABLED=false          # the first camera of the file
 ```
@@ -29,6 +29,7 @@ Some variables work under their own names:
 | `SENTINELA_PORT` | `server.port` |
 | `CAMERA_USER`, `CAMERA_PASSWORD` | `camera_account.user`, `camera_account.password` |
 | `TELEGRAM_BOT_TOKEN` | `telegram.bot_token` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | `storage.access_key_id`, `storage.secret_access_key` |
 | `CAMERAS` | the cameras' addresses: `hallway=192.168.1.20,garden=192.168.1.21` |
 
 `CAMERAS` is the same list the [tunnel](Tunnel) reads. A camera the file names gets the address from it and keeps its other fields, and a camera the file lacks joins with the defaults. An empty variable counts as unset.
@@ -50,7 +51,7 @@ Text that lands where a number or a switch belongs becomes one: `port = "${PORT:
 
 ## Secrets
 
-Keep the bot's token and the cameras' password out of the file: put them in the environment under their own names, or name any variable with `${…}`. The log, the errors, and `sentinela config check` never show a secret's value: the check prints `set …1234` or `unset`, and a password inside a camera's URL becomes `…`.
+Keep the bot's token, the cameras' password, and the bucket's keys out of the file: put them in the environment under their own names, or name any variable with `${…}`. The log, the errors, and `sentinela config check` never show a secret's value: the check prints `set …1234` or `unset`, and a password inside a camera's URL becomes `…`.
 
 ## Profiles
 
@@ -64,6 +65,21 @@ storage = { data_dir = "/data" }
 extends = "prod"
 arming = { exit_delay_seconds = 120 }
 ```
+
+## Storage
+
+Sentinela keeps its database on the server, in `storage.data_dir`, and the video in an S3-compatible bucket: Cloudflare R2, MinIO, or AWS S3. The server's disk holds only the segments waiting for the upload, at most `upload_queue_gb` (5 GB by default).
+
+```toml
+[storage]
+endpoint = "https://<account>.r2.cloudflarestorage.com"
+bucket = "sentinela-video"
+region = "auto"                 # auto for R2
+budget_gb = 30                  # the bucket's space for recordings
+incident_retention_days = 90    # how long an incident's recordings stay
+```
+
+The keys come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. When the budget runs out, the oldest segments no incident holds go first.
 
 ## Cameras
 
@@ -82,9 +98,10 @@ profile = "generic"
 url = "rtsp://viewer:${GARAGE_PASSWORD}@192.168.1.30:554/live"
 sub_url = "rtsp://viewer:${GARAGE_PASSWORD}@192.168.1.30:554/live-low"
 enabled = false           # stays in the file, pulls no stream
+ptz = false               # it doesn't turn: no arrows in the bot and the web app
 ```
 
-The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for the main stream and `/stream2` for the substream from `[camera_account]`. Any other camera gives its full `url` and, if it has one, `sub_url`. A camera's own `user` and `password` win over `[camera_account]`.
+The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for the main stream and `/stream2` for the substream from `[camera_account]`. Any other camera gives its full `url` and, if it has one, `sub_url`. A camera's own `user` and `password` win over `[camera_account]`. `ptz` says whether the camera turns, so the bot and the web app show the arrows: Tapo cameras do by default, others don't.
 
 ## Telegram users
 
