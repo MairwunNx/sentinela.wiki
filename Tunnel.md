@@ -20,3 +20,44 @@ Sentinela reaches your cameras through a WireGuard tunnel that your router opens
 - A mistake in the list, such as a bad name or address, stops the stack with a clear message in the log instead of skipping the camera.
 
 `CAMERAS` assumes Tapo's RTSP paths, `stream1` and `stream2`. A camera with other paths goes into `go2rtc.yaml` under `streams:`, and its address into `CAMERAS` too, so the tunnel lets it through.
+
+## The router: Keenetic
+
+KeeneticOS 4 and later run WireGuard as the “WireGuard VPN” component. The router generates its own keys, and its private key never leaves it. In the router's CLI:
+
+```
+interface Wireguard0
+description sentinela
+security-level public
+ip address 10.77.0.2 255.255.255.0
+ip tcp adjust-mss pmtu
+wireguard peer <server's public key> !server
+endpoint <server's address>:51820
+keepalive-interval 15
+allow-ips 10.77.0.1 255.255.255.255
+exit
+exit
+access-list _WEBADMIN_Wireguard0
+permit tcp 10.77.0.1 255.255.255.255 192.168.1.20 255.255.255.255 port eq 554
+permit tcp 10.77.0.1 255.255.255.255 192.168.1.20 255.255.255.255 port eq 2020
+deny ip 0.0.0.0 0.0.0.0 0.0.0.0 0.0.0.0
+exit
+interface Wireguard0
+ip access-group _WEBADMIN_Wireguard0 in
+up
+exit
+system configuration save
+show interface Wireguard0
+```
+
+- The router creates the key pair with the interface: `show interface Wireguard0` prints its public key, the value for `WG_PEER_PUBLIC_KEY`.
+- Add a pair of `permit` lines for each camera. The server reaches RTSP (554) and ONVIF (2020) of your cameras and nothing else: not the router, not the rest of your network.
+- Don't tick “Use for accessing the Internet”: the tunnel carries only the cameras. The web interface shows the same settings under “Other connections” and “Firewall”.
+
+A transparent proxy on the router, such as sing-box with `redirect` and `tproxy`, usually skips private addresses, so it leaves the camera traffic alone. If it also proxies the router's own traffic, exclude the server's address, or every proxy restart drops the tunnel until the next keepalive.
+
+## Check it
+
+- `docker compose exec wg wg show wg0`: the router's peer has a `latest handshake` under two minutes old.
+- From the `wg` container, `nc -zw3 192.168.1.20 554` connects, while any other port of the camera times out.
+- go2rtc's `/api/streams` lists a producer for each stream once someone watches it.
