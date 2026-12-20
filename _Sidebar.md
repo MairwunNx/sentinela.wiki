@@ -6,6 +6,7 @@
 - [Detection](Detection)
 - [Guard](Guard)
 - [Notifications](Notifications)
+- [Recording](Recording)
 - [Tunnel](Tunnel)
 - [Web](Web)
 

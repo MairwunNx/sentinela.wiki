@@ -69,14 +69,16 @@ docker exec sentinela curl -s -X POST -H 'content-type: application/json' \
   -d '{"kind": "person", "camera": "hallway", "zone": "entry"}' localhost:8080/local/events
 ```
 
+`/local/recordings` and `/local/recordings/pin` list and hold the recordings: [Recording](Recording#clips-and-the-archive).
+
 `/local/events` sends an event as a detector would: `kind` is `motion`, `person`, `sound`, `offline`, `online`, or `contact`. Use it to check the whole chain before you leave.
 
 ## Metrics
 
-`GET /metrics` answers on its own port, `metrics.port` (9464 by default), in Prometheus' format: the mode, the changes of mode, the events by kind, and the link: `sentinela_camera_up`, `sentinela_camera_rtsp_up`, `sentinela_camera_frame_age_seconds`, and `sentinela_camera_sound_age_seconds` for each camera, `sentinela_router_up`, `sentinela_link_lost`, and `sentinela_heartbeat_up`. Let Prometheus read it inside your Docker network and never publish the port: the metrics show whether anyone is home. The public `/health` only says the service runs and its version.
+`GET /metrics` answers on its own port, `metrics.port` (9464 by default), in Prometheus' format: the mode, the changes of mode, the events by kind, and the link: `sentinela_camera_up`, `sentinela_camera_rtsp_up`, `sentinela_camera_frame_age_seconds`, and `sentinela_camera_sound_age_seconds` for each camera, `sentinela_router_up`, `sentinela_link_lost`, and `sentinela_heartbeat_up`, and the recordings: `sentinela_storage_up`, `sentinela_recording_queue_bytes`, and `sentinela_recording_stored_bytes`. Let Prometheus read it inside your Docker network and never publish the port: the metrics show whether anyone is home. The public `/health` only says the service runs and its version.
 
 ## Updates and restarts
 
-`docker stop` sends `SIGTERM`: Sentinela stops taking requests, closes what it records, notes a clean stop, and exits within a second. The streams stay open in go2rtc over the restart, so no frame is lost. When it starts again, it takes the mode back, opens the streams if the home is guarded, and ends any delay that ran out meanwhile. After an update it sends no message: the journal notes which version each start ran.
+`docker stop` sends `SIGTERM`: Sentinela stops taking requests, closes the segment each stream holds and uploads what it can ([Recording](Recording#stops-and-restarts)), notes a clean stop, and exits within 10 seconds, usually within one. The streams stay open in go2rtc over the restart, so no frame is lost. When it starts again, it takes the mode back, opens the streams if the home is guarded, and ends any delay that ran out meanwhile. After an update it sends no message: the journal notes which version each start ran.
 
 The database only grows forward: a release adds tables and columns, and only a later one drops what nobody reads. So the previous release still opens the database after a rollback, and leaves the newer additions untouched.

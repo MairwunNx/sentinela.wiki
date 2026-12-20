@@ -21,7 +21,7 @@ During UI work, run `bun run dev` in `web/`: Vite serves the app on port 5173 an
 - Rust: `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`.
 - Web app: `bun run check` in `web/`.
 
-CI runs the same checks on every push and pull request, builds the image, and waits for `/health` to answer.
+CI runs the same checks on every push and pull request, builds the image, and waits for `/health` to answer. Then `scripts/smoke.sh` runs the image with go2rtc, a test camera made of FFmpeg's test picture and a tone, and an S3-compatible bucket: it arms, waits for the first segment in the bucket, stops with `SIGTERM`, and first opens the database with the last release. Run it yourself after `docker build -t sentinela .`: `scripts/smoke.sh sentinela`.
 
 ## Release a version
 
