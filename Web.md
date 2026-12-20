@@ -15,7 +15,7 @@ Telegram Web runs a Mini App in a frame of its own site, where browsers keep no 
 In a browser the button leads to Telegram's own sign-in page (Telegram Login with OpenID Connect). Telegram asks you to confirm in the app, then sends the browser back with a code, and Sentinela trades it for an `id_token` signed with Telegram's keys. It needs three things:
 
 1. `web.public_url`: the address people open, such as `https://sec.example.com`.
-2. In @BotFather, your bot, **Bot Settings → Login Widget**: add `https://sec.example.com` and `https://sec.example.com/api/auth/telegram/callback` to the allowed URLs. Keep the signing algorithm at RS256 under **Advanced**.
+2. Open the [@BotFather Mini App](https://t.me/botfather?startapp) (the chat menu has no such item), pick your bot, then **Login Widget**: add `https://sec.example.com` and `https://sec.example.com/api/auth/telegram/callback` to the allowed URLs. Keep the signing algorithm at RS256 under **Advanced**.
 3. The **Client Secret** that BotFather shows there, in `TELEGRAM_LOGIN_SECRET`. The client ID is your bot's number, the part of its token before the colon.
 
 Without all three only the Mini App signs in, and the button explains why.
