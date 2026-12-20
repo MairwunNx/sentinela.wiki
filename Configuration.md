@@ -109,11 +109,11 @@ snapshot_keep = 28    # how many copies the bucket keeps
 [link]
 check_seconds = 10                    # how often each camera and the router are checked
 lost_seconds = 30                     # silence before a camera or the router counts as lost
-router = "10.77.0.2"                  # the router's tunnel address. Empty: only the cameras are checked
+# router = "10.77.0.2"                # optional: the router's tunnel address, pinged too. Left out: only the cameras are checked
 heartbeat_seconds = 60                # how often HEARTBEAT_URL is called
 ```
 
-`lost_seconds` must cover at least two checks, so one late answer never counts as a lost link. The router must answer a ping from the tunnel: [Tunnel](Tunnel) shows the firewall line. `HEARTBEAT_URL` is a URL Sentinela calls while it runs, such as a [healthchecks.io](https://healthchecks.io) check: when the calls stop, that service warns you, even if the whole server is gone. Keep it in the environment, since anyone with the URL can ping it.
+`lost_seconds` must cover at least two checks, so one late answer never counts as a lost link. The cameras alone are enough to tell a silent home. Set `router` only when its firewall lets a ping in from the tunnel ([Tunnel](Tunnel) shows the line), and leave it out when you can't add that rule, for example when another tool writes the router's config. `HEARTBEAT_URL` is a URL Sentinela calls while it runs, such as a [healthchecks.io](https://healthchecks.io) check: when the calls stop, that service warns you, even if the whole server is gone. Keep it in the environment, since anyone with the URL can ping it.
 
 ## Cameras
 
