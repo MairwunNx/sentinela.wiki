@@ -32,7 +32,7 @@ Behind a proxy every visitor seems to come from the proxy's address. Name the he
 
 The browser watches a camera through Sentinela: MSE over a WebSocket, which passes through Cloudflare Tunnel where WebRTC doesn't. Sentinela checks the session, opens the stream in go2rtc, and passes the fragments of MP4 on, so go2rtc stays unpublished. Set `go2rtc.url` to its API, `http://wg:1984` in the stack of `deploy/compose.yaml`.
 
-The cameras show nothing while the home is disarmed: live video and snapshots answer 409 until you arm. The journal notes each look with the camera and the person.
+Live video and snapshots work in any mode, for `admin` and `viewer` alike. go2rtc dials a camera only while someone watches, so a disarmed home streams nowhere when nobody looks, and nothing is recorded until you arm. The journal notes each look with the camera and the person.
 
 ## API
 
