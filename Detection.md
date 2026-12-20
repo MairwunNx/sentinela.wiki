@@ -41,7 +41,7 @@ The model is D-FINE-N, trained on COCO, under Apache-2.0. The image builds it wh
 | 416 | 0.08 s | The same people, 67–75 % sure |
 | 320 | 0.07 s | Not everyone, about 52 % sure |
 
-At 640 and 3 frames a second, one camera that moves takes about 60 % of a core, and two at once take the whole core, each at about 2.5 frames a second. The model adds 100–150 MB of memory, and each camera it looks at adds an FFmpeg of 30–50 MB: give the container at least 512 MB.
+At 640 and 3 frames a second, one camera that moves takes about 60 % of a core, and two at once take the whole core, each at about 2.5 frames a second. The model adds about 100 MB of memory, and each camera it looks at adds an FFmpeg of about 50 MB, on top of the FFmpegs of motion and sound. With people walking past both cameras, my server's container peaked at 467 MB: give it 768 MB.
 
 Any detector of the DETR family in ONNX fits: D-FINE, DEIM, or RT-DETR exported from Hugging Face Transformers. It takes `pixel_values`, the picture stretched to a square of `input` pixels with RGB from 0 to 1, and gives `logits` (queries × classes, before the sigmoid) and `pred_boxes` (each query's centre, width, and height, in fractions of the picture). Point `model` at it, `labels` at a text file with one label a line in the order of its classes, and `label` at the one that means a person. With the model or the labelmap missing, Sentinela warns and runs without person detection, and so it does with `detection.motion` off, since the detector waits for motion.
 
