@@ -29,7 +29,7 @@ A frame of the substream, `GET /api/cameras/{name}/snapshot?sub=true` in the [we
 
 ## People
 
-Motion wakes the person detector on that camera. It reads the substream in colour, 3 frames a second at 1280 × 720, and asks a model who is in the picture, until the motion has been gone for `watch_seconds`. A quiet home runs no model at all.
+While the home is guarded, the person detector keeps each camera's substream open in colour, 3 frames a second at 1280 × 720, and remembers the last `window` frames. Motion on a camera hands it those frames and then each new one, and it asks a model who is in the picture until the motion has been gone for `watch_seconds`. No FFmpeg has to start and wait for a key frame, and the frames from just before the motion count too, so the `person` event comes within a second of the motion. A quiet home runs no model at all.
 
 A person in at least `hits` of the last `window` frames, 2 of 4 by default, is a `person` event: “A person, 83 % sure, in 2 of the last 4 frames”. Its zone is the one under the person's feet, so someone at the front door starts the entry delay, and a person whose feet stand under a mask doesn't count. While people stay, the next event comes after `repeat_seconds`. The event carries a still of the frame with a red frame around everyone found, and the alert takes it along: the channels that show photos, such as Telegram, send it with the alarm. The stills stay in `<data_dir>/snapshots` for a week.
 
@@ -41,7 +41,7 @@ The model is D-FINE-N, trained on COCO, under Apache-2.0. The image builds it wh
 | 416 | 0.08 s | The same people, 67–75 % sure |
 | 320 | 0.07 s | Not everyone, about 52 % sure |
 
-At 640 and 3 frames a second, one camera that moves takes about 60 % of a core, and two at once take the whole core, each at about 2.5 frames a second. The model adds about 100 MB of memory, and each camera it looks at adds an FFmpeg of about 50 MB, on top of the FFmpegs of motion and sound. With people walking past both cameras, my server's container peaked at 467 MB: give it 768 MB.
+At 640 and 3 frames a second, one camera that moves takes about 60 % of a core, and two at once take the whole core, each at about 2.5 frames a second. The model adds about 100 MB of memory, and each camera adds an FFmpeg of about 50 MB while the home is guarded, on top of the FFmpegs of motion and sound. With people walking past both cameras, my server's container peaked at 467 MB: give it 768 MB.
 
 Any detector of the DETR family in ONNX fits: D-FINE, DEIM, or RT-DETR exported from Hugging Face Transformers. It takes `pixel_values`, the picture stretched to a square of `input` pixels with RGB from 0 to 1, and gives `logits` (queries × classes, before the sigmoid) and `pred_boxes` (each query's centre, width, and height, in fractions of the picture). Point `model` at it, `labels` at a text file with one label a line in the order of its classes, and `label` at the one that means a person. With the model or the labelmap missing, Sentinela warns and runs without person detection, and so it does with `detection.motion` off, since the detector waits for motion.
 
