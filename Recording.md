@@ -27,6 +27,18 @@ Any S3-compatible bucket works: Cloudflare R2, AWS S3, MinIO, RustFS. [Configura
 
 The database keeps an index of every segment: its camera and stream, its start, length, and size, its SHA-256, and the SHA-256 of the camera's segment before it. Change one segment and its hash no longer matches, nor does the next one's link to it. A clip checks each segment against its hash before it hands it out.
 
+## Incident stills
+
+Every picture an incident's alerts showed stays with the incident: the camera's frame that came with the first alert, and each frame in which the [person detector](Detection) drew a frame around someone. A still waits in `queue/stills/` and goes to the same bucket within seconds:
+
+```text
+stills/<incident>/<camera>-<ms>.jpg   # a still, named by the moment it was taken
+```
+
+The stills live as long as their incident's recordings: `storage.incident_retention_days` after the incident closes, then they leave the bucket and the database together. One still takes 100–200 KB, so they don't count toward `storage.budget_gb`, and the budget never pushes them out. While people stay in view during an alarm, each camera adds a still every `detection.repeat_seconds`, about 50 MB an hour.
+
+When the bucket is out of reach, the stills wait on the server's disk, the web app and the bot show them from there, and they go up by themselves once the bucket answers. Without a bucket they stay on the disk for the same time. The [web app](Web) shows them under each incident, and the bot sends them with “🖼 Incident stills” under the alert ([Telegram bot](Telegram-bot)).
+
 ## When the bucket is out of reach
 
 The segments wait in the queue and go up by themselves once the bucket answers again, the oldest first. The queue may take `storage.upload_queue_gb` of the server's disk (5 GB by default). Past that, the oldest waiting segments no incident holds go, so the newest minutes always stay.

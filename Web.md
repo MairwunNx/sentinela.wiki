@@ -13,7 +13,7 @@ The page is made for a phone first: you may open it in a hurry, so everything th
 - **Cameras.** Each one plays live, muted until you tap **Sound**. **SD** plays the substream, lighter on a slow link, and **HD** the main stream. On a camera that turns, an admin holds an arrow over the picture to turn it. A camera out of reach shows “No link”, and arming asks you to confirm first.
 - **What raises the alarm.** An admin switches the person, motion, sound, and entry-sensor triggers, the same setting as in the bot.
 - **Sound calibration.** Shows each camera's background, peak, and suggested threshold from the latest [calibration](Detection), starts a new one, and lets an admin apply the suggestions or set a threshold by hand.
-- **Incidents.** The newest first, each with what happened, camera by camera, who took the alarm and who disarmed. The clips the alerts carried play again, and a clip of every camera from half a minute before it to its end plays or downloads too.
+- **Incidents.** The newest first, each with what happened, camera by camera, who took the alarm and who disarmed. A row of stills shows what the alerts saw: tap one to see it large and download it. The clips the alerts carried play again, and a clip of every camera from half a minute before it to its end plays or downloads too.
 
 A viewer sees all of it and changes nothing. A tab in the background stops its live video, so go2rtc lets the cameras go.
 
@@ -84,7 +84,8 @@ Every path but the sign-in needs a session. Times are milliseconds since the Uni
 | `POST /api/cameras/{name}/turn/step` `{"direction": "left"}` | admin | a short turn: `left`, `right`, `up`, or `down`. 204 once it stopped |
 | `POST /api/cameras/{name}/turn/move` `{"direction": "left"}` | admin | turns for 1.5 s, repeat it to keep turning |
 | `POST /api/cameras/{name}/turn/stop` | admin | stops the turn |
-| `GET /api/incidents?before=…&limit=20` | signed in | incidents, newest first |
+| `GET /api/incidents?before=…&limit=20` | signed in | incidents, newest first, each with its clips and its `stills`: `id`, `camera`, `at` |
+| `GET /api/stills/{id}` | signed in | the JPEG of an incident's still ([Recording](Recording#incident-stills)) |
 | `GET /api/calibration` | signed in | each camera's sound threshold and the latest calibration ([Detection](Detection)) |
 | `POST /api/calibration` `{"minutes": 30}` | admin | starts a calibration, the body is optional |
 | `PUT /api/calibration/thresholds` `{"thresholds": {"hallway": 18.5}}` or `{"apply": "suggested"}` | admin | saves the thresholds, `null` goes back to the config's |

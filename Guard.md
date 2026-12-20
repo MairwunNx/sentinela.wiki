@@ -46,7 +46,7 @@ Two rules make sound useful without the noise of the street:
 - A sound, and then within `sound_follow_seconds` (30) motion or a person on any camera: someone is inside. It counts as an intrusion whatever the [triggers](#what-raises-the-alarm) say, so the entry delay starts in an entry zone and the alarm anywhere else.
 - A sound nobody moved after: a warning with a clip of the camera that heard it, so you listen and decide whether it matters.
 
-Each incident keeps its events, the clips it sent, and who pressed “👌 Got it” and who disarmed, with the time. It holds both streams of every camera from a minute before it to a minute after it for `storage.incident_retention_days` ([Recording](Recording)). `GET /api/incidents` and the [web app](Web) list them. An incident closes once the guard is off, or once its window has passed with no intrusion going on.
+Each incident keeps its events, the clips it sent, the stills its alerts showed ([Recording](Recording#incident-stills)), and who pressed “👌 Got it” and who disarmed, with the time. It holds both streams of every camera from a minute before it to a minute after it for `storage.incident_retention_days` ([Recording](Recording)). `GET /api/incidents` and the [web app](Web) list them. An incident closes once the guard is off, or once its window has passed with no intrusion going on.
 
 ## The link home
 

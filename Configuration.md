@@ -79,7 +79,7 @@ endpoint = "https://<account>.r2.cloudflarestorage.com"
 bucket = "sentinela-video"
 region = "auto"                 # auto for R2
 budget_gb = 30                  # the bucket's space for recordings
-incident_retention_days = 90    # how long an incident's recordings stay
+incident_retention_days = 90    # how long an incident's recordings and stills stay
 ```
 
 The keys come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. When the budget runs out, the oldest segments no incident holds go first.
