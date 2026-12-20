@@ -4,6 +4,27 @@ The web app opens two ways: as a site in any browser, and as a Mini App inside T
 
 Without a sign-in the site shows the sign-in page for every path and nothing else: no script of the app, no API answer but 401.
 
+## The page
+
+The page is made for a phone first: you may open it in a hurry, so everything that matters sits on the first screen.
+
+- **The guard.** One switch between “I'm home” and “Guarded”. While the exit delay runs, it counts down the time left to leave and lets you cancel. When someone comes in through an entry zone, it counts down the time left to disarm, and an alarm turns the card red with what raised it. An admin can also mute the notifications for 15 or 60 minutes.
+- **Link and storage.** How many cameras answer, the tunnel's latency (the router's round trip, when [`link.router`](Configuration) is set), and how much of the bucket's budget the recordings take, with what still waits for the upload.
+- **Cameras.** Each one plays live, muted until you tap **Sound**. **SD** plays the substream, lighter on a slow link, and **HD** the main stream. On a camera that turns, an admin holds an arrow over the picture to turn it. A camera out of reach shows “No link”, and arming asks you to confirm first.
+- **What raises the alarm.** An admin switches the person, motion, sound, and entry-sensor triggers, the same setting as in the bot.
+- **Sound calibration.** Shows each camera's background, peak, and suggested threshold from the latest [calibration](Detection), starts a new one, and lets an admin apply the suggestions or set a threshold by hand.
+- **Incidents.** The newest first, each with a clip of every camera from half a minute before it to its end, to play or download.
+
+A viewer sees all of it and changes nothing. A tab in the background stops its live video, so go2rtc lets the cameras go.
+
+Inside Telegram the page takes Telegram's colours and fills the screen.
+
+## Language
+
+The page speaks English, Spanish, and Russian. It starts in the language of your entry in [`telegram.users`](Configuration#telegram-users), or in `notify.language` when the entry names none. Pick another in the corner of the page: Sentinela keeps your choice and opens the page in it on every device. The choice touches only the web app: the bot's alerts and answers keep the language of the config.
+
+A refusal of the API, such as “the guard is off already”, comes in all three languages, so the page shows it in yours.
+
 ## Sign in from the Mini App
 
 Inside Telegram the sign-in needs no click. Telegram hands the Mini App its launch data, signed with the bot's token, and Sentinela checks the signature and that Telegram signed it no longer than `web.init_data_max_age_seconds` ago (an hour by default). The bot's token is all it needs.
@@ -36,7 +57,7 @@ Live video and snapshots work in any mode, for `admin` and `viewer` alike. go2rt
 
 ## Turning a camera
 
-An admin turns a camera that has `ptz` on, in any mode, while watching it live. Sentinela speaks ONVIF to the camera, port 2020 on a Tapo, through the tunnel. A step turns about 12° left or right, or 10° up or down, on a Tapo C210, then stops by itself. A move turns as long as the button stays pressed: the web app repeats it every half second, and a move that nobody repeats stops after 1.5 seconds, so a lost connection never leaves the camera spinning. A stop ends it at once.
+An admin turns a camera that has `ptz` on, in any mode, while watching it live. Sentinela speaks ONVIF to the camera, port 2020 on a Tapo, through the tunnel. A step turns about 12° left or right, or 10° up or down, on a Tapo C210, then stops by itself. A move turns as long as the button stays pressed: the web app repeats it every half second and sends the stop only after the last move, and a move that nobody repeats stops after 1.5 seconds, so a lost connection never leaves the camera spinning. A stop ends it at once.
 
 Each turn tells the detectors that the view changed, so they drop the background they learned and the turn itself raises no alarm. The journal notes each step and each move with the camera, the direction, the person, and whether the bot or the web app asked. A camera that doesn't answer, or refuses its account, gets you a 503 with the reason within a few seconds.
 
@@ -50,11 +71,13 @@ Every path but the sign-in needs a session. Times are milliseconds since the Uni
 | `GET /api/auth/telegram` | anyone | starts the sign-in in a browser |
 | `GET /api/auth/telegram/callback` | Telegram | finishes it |
 | `POST /api/auth/sign-out` | signed in | ends the session |
-| `GET /api/me` | signed in | who you are, your role, and the CSRF token |
+| `GET /api/me` | signed in | who you are, your role, your language, and the CSRF token |
+| `PUT /api/me/language` `{"language": "es"}` | signed in | keeps your language: `en`, `es`, or `ru` |
 | `GET /api/mode` | signed in | the guard's mode, its delays, and the pause |
 | `POST /api/mode/arm`, `POST /api/mode/disarm` | admin | arms or disarms |
 | `POST /api/mode/pause` `{"minutes": 30}` | admin | silences the alerts, 0 ends the pause |
 | `GET /api/triggers`, `PUT /api/triggers` `{"triggers": ["person"]}` | signed in, admin to change | what raises the alarm ([Guard](Guard)) |
+| `GET /api/status` | signed in | each camera's link: whether its RTSP port answers, the age of its last frame and sound, since when it is lost. The router's round trip in milliseconds, whether the whole home is silent, and the bytes in the bucket and in the upload queue against their limits |
 | `GET /api/cameras` | signed in | the cameras: name, zones, on or off, whether they turn |
 | `GET /api/cameras/{name}/snapshot?sub=true` | signed in | a JPEG of the main stream, or of the substream |
 | `GET /api/cameras/{name}/live?sub=true` | signed in | a WebSocket: send `{"type":"mse","value":"avc,mp4a"}`, get the MIME type, then MP4 |
@@ -68,4 +91,4 @@ Every path but the sign-in needs a session. Times are milliseconds since the Uni
 | `GET /api/recordings?camera=…&from=…&to=…` | signed in | what was recorded, as stretches without a break ([Recording](Recording)) |
 | `GET /api/cameras/{name}/clip?from=…&to=…` | signed in | an MP4 of the span, up to 50 MB ([Recording](Recording#clips-and-the-archive)) |
 
-The cameras' link status and the tunnel's come with the tasks that bring them.
+An error answers with `{"error": "…"}`. A refusal a person reads adds `"texts": {"en": "…", "es": "…", "ru": "…"}`.

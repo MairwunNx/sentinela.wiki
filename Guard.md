@@ -75,7 +75,7 @@ docker exec sentinela curl -s -X POST -H 'content-type: application/json' \
 
 ## Metrics
 
-`GET /metrics` answers on its own port, `metrics.port` (9464 by default), in Prometheus' format: the mode, the changes of mode, the events by kind, and the link: `sentinela_camera_up`, `sentinela_camera_rtsp_up`, `sentinela_camera_frame_age_seconds`, and `sentinela_camera_sound_age_seconds` for each camera, `sentinela_router_up`, `sentinela_link_lost`, and `sentinela_heartbeat_up`, and the recordings: `sentinela_storage_up`, `sentinela_recording_queue_bytes`, and `sentinela_recording_stored_bytes`. Let Prometheus read it inside your Docker network and never publish the port: the metrics show whether anyone is home. The public `/health` only says the service runs and its version.
+`GET /metrics` answers on its own port, `metrics.port` (9464 by default), in Prometheus' format: the mode, the changes of mode, the events by kind, and the link: `sentinela_camera_up`, `sentinela_camera_rtsp_up`, `sentinela_camera_frame_age_seconds`, and `sentinela_camera_sound_age_seconds` for each camera, `sentinela_router_up` and `sentinela_router_round_trip_seconds`, `sentinela_link_lost`, and `sentinela_heartbeat_up`, and the recordings: `sentinela_storage_up`, `sentinela_recording_queue_bytes`, and `sentinela_recording_stored_bytes`. Let Prometheus read it inside your Docker network and never publish the port: the metrics show whether anyone is home. The public `/health` only says the service runs and its version.
 
 ## Updates and restarts
 
