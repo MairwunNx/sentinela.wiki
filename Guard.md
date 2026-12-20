@@ -35,7 +35,18 @@ The answer says whether the set is `saved` or the `config`'s, and the journal re
 
 `[arming]` in [Configuration](Configuration) sets the delays: `exit_delay_seconds` (60 by default) and `entry_delay_seconds` (30) in the `entry_zones` (`entry` by default). A camera's `zones` say where it looks. With a delay of 0, arming is instant, and so is the alarm.
 
-A pause silences notifications for up to a day, while the guard keeps watching and recording. Disarming ends it.
+A pause silences notifications for up to a day, while the guard keeps watching and recording. It never silences a CRITICAL alert: the alarm, a sound with someone moving after it, and a silent home always reach you. Disarming ends it.
+
+## Incidents
+
+While the home is guarded, Sentinela links the events of one window into an incident: each new event joins the incident whose latest event is at most `incidents.window_seconds` old (60 by default), and an intrusion holds its incident open until you disarm. So a person who walks past both cameras is one incident and one alert.
+
+Two rules make sound useful without the noise of the street:
+
+- A sound, and then within `sound_follow_seconds` (30) motion or a person on any camera: someone is inside. It counts as an intrusion whatever the [triggers](#what-raises-the-alarm) say, so the entry delay starts in an entry zone and the alarm anywhere else.
+- A sound nobody moved after: a warning with a clip of the camera that heard it, so you listen and decide whether it was a firecracker.
+
+Each incident keeps its events, the clips it sent, and who pressed “👌 Got it” and who disarmed, with the time. It holds both streams of every camera from a minute before it to a minute after it for `storage.incident_retention_days` ([Recording](Recording)). `GET /api/incidents` and the [web app](Web) list them. An incident closes once the guard is off, or once its window has passed with no intrusion going on.
 
 ## The link home
 

@@ -88,6 +88,18 @@ The keys come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. When the bud
 
 `alarm.triggers` lists what raises the alarm while the home is guarded: `person` and `contact` by default, `motion` and `sound` when you add them. [Guard](Guard) shows how to change the set while Sentinela runs.
 
+## Incidents
+
+How events link into [incidents](Guard#incidents), and the rules of sound:
+
+```toml
+[incidents]
+window_seconds = 60         # 10–600: how long after its latest event an incident takes new ones
+sound_follow_seconds = 30   # 5–300: motion or a person this soon after a sound makes it an intrusion
+sound_clip_seconds = 10     # 4–60: the clip of a sound alone, half before it and half after
+alarm_clip_seconds = 20     # 10–120: each camera's clip of an intrusion, 5 s of it before the start
+```
+
 ## Database
 
 SQLite in `storage.data_dir` needs no settings. For PostgreSQL or MySQL, set the URL and keep the password in `DATABASE_PASSWORD`:

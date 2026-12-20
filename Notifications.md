@@ -7,12 +7,21 @@ Sentinela tells you what happens through channels: Telegram and webhooks today, 
 | Severity | When |
 |---|---|
 | `info` | The exit delay is over and the guard is on, or a lost camera or the link home is back. Telegram delivers it without a sound |
-| `warning` | Someone came in through an entry zone: time to disarm. Or one camera or the router went silent |
-| `critical` | The alarm, or every camera went silent at once: no link or no power at home |
+| `warning` | Someone came in through an entry zone: time to disarm. A sound nobody moved after, with its clip. Or one camera or the router went silent |
+| `critical` | The alarm, a sound with someone moving after it, or every camera went silent at once: no link or no power at home |
 
-An alert about an intrusion carries the buttons “✅ It's me – disarm”, “🔇 Pause for 15 min”, and “📸 Snapshots”, and the alarm also “👌 Got it”, which stops its repeat every 30 seconds ([Telegram bot](Telegram-bot#alerts)). A channel without buttons, such as a webhook, gets a link to the web app for each instead. While a [pause](Guard) runs, alerts stay in the log, except a silent home: the [link home](Guard#the-link-home) is no false alarm of a detector.
+An alert about an intrusion carries the buttons “✅ It's me – disarm”, “🔇 Pause for 15 min”, and “📸 Snapshots”, and the alarm also “👌 Got it”, which stops its repeat every 30 seconds ([Telegram bot](Telegram-bot#alerts)). A channel without buttons, such as a webhook, gets a link to the web app for each instead. While a [pause](Guard) runs, warnings and news stay in the log, but nothing `critical`: the alarm and a silent [home](Guard#the-link-home) always reach you.
 
 Alerts of one incident belong together. When the entry delay ends in the alarm, the alarm comes as a new message, so your phone rings. A later alert of the same or a lower severity rewrites the incident's first message where the channel can edit it.
+
+## Incidents and their clips
+
+Events of one window, 60 seconds by default, form one [incident](Guard#incidents): a person who walks past both cameras is one incident and one alert, not two. Once the recording is there, the clips follow as messages of their own, each with sound and the alert's buttons:
+
+- A sound nobody moved after: a `warning` with 10 seconds of the camera that heard it, half before the sound and half after.
+- An alarm: a clip of every camera, 20 seconds from 5 seconds before it began. An entry delay sends the clip of the camera that saw it.
+
+A channel that takes no video gets the text. `[incidents]` in [Configuration](Configuration#incidents) sets the window and the lengths.
 
 ## Who gets what
 

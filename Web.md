@@ -13,7 +13,7 @@ The page is made for a phone first: you may open it in a hurry, so everything th
 - **Cameras.** Each one plays live, muted until you tap **Sound**. **SD** plays the substream, lighter on a slow link, and **HD** the main stream. On a camera that turns, an admin holds an arrow over the picture to turn it. A camera out of reach shows “No link”, and arming asks you to confirm first.
 - **What raises the alarm.** An admin switches the person, motion, sound, and entry-sensor triggers, the same setting as in the bot.
 - **Sound calibration.** Shows each camera's background, peak, and suggested threshold from the latest [calibration](Detection), starts a new one, and lets an admin apply the suggestions or set a threshold by hand.
-- **Incidents.** The newest first, each with a clip of every camera from half a minute before it to its end, to play or download.
+- **Incidents.** The newest first, each with what happened, camera by camera, who took the alarm and who disarmed. The clips the alerts carried play again, and a clip of every camera from half a minute before it to its end plays or downloads too.
 
 A viewer sees all of it and changes nothing. A tab in the background stops its live video, so go2rtc lets the cameras go.
 
