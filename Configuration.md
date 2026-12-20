@@ -108,7 +108,7 @@ snapshot_keep = 28    # how many copies the bucket keeps
 ```toml
 [link]
 check_seconds = 10                    # how often each camera and the router are checked
-lost_seconds = 30                     # silence before a camera or the router counts as lost
+lost_seconds = 180                    # silence before a camera or the router counts as lost
 # router = "10.77.0.2"                # optional: the router's tunnel address, pinged too. Left out: only the cameras are checked
 heartbeat_seconds = 60                # how often HEARTBEAT_URL is called
 ```
