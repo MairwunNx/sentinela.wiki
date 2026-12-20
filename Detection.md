@@ -41,7 +41,7 @@ The model is D-FINE-N, trained on COCO, under Apache-2.0. The image builds it wh
 | 416 | 0.08 s | The same people, 67–75 % sure |
 | 320 | 0.07 s | Not everyone, about 52 % sure |
 
-At 640 and 3 frames a second, one camera that moves takes about 60 % of a core, and two at once take the whole core, each at about 2.5 frames a second. The model adds about 100 MB of memory, and each camera adds an FFmpeg of about 50 MB while the home is guarded, on top of the FFmpegs of motion and sound. With people walking past both cameras, my server's container peaked at 467 MB: give it 768 MB.
+At 640 and 3 frames a second, one camera that moves takes about 60 % of a core. Each camera has a model of its own by default, so two cameras that move at once take two cores and neither waits for the other. Each model adds about 100 MB of memory, and each camera adds an FFmpeg of about 50 MB while the home is guarded, on top of the FFmpegs of motion and sound. Give two cameras 1 GB. On a small machine, `parallel = false` keeps one model for all cameras on one core: they take turns, each at about 2.5 frames a second, and the second camera's `person` event comes a few seconds later.
 
 Any detector of the DETR family in ONNX fits: D-FINE, DEIM, or RT-DETR exported from Hugging Face Transformers. It takes `pixel_values`, the picture stretched to a square of `input` pixels with RGB from 0 to 1, and gives `logits` (queries × classes, before the sigmoid) and `pred_boxes` (each query's centre, width, and height, in fractions of the picture). Point `model` at it, `labels` at a text file with one label a line in the order of its classes, and `label` at the one that means a person. With the model or the labelmap missing, Sentinela warns and runs without person detection, and so it does with `detection.motion` off, since the detector waits for motion.
 
@@ -107,6 +107,7 @@ height = 720
 hits = 2                      # a person in at least hits
 window = 4                    # of the last window frames
 watch_seconds = 10            # how long it looks after the motion ends
+parallel = true               # a model for each camera, so cameras that move at once don't wait
 ```
 
 ## Resources
