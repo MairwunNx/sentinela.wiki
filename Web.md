@@ -34,6 +34,12 @@ The browser watches a camera through Sentinela: MSE over a WebSocket, which pass
 
 Live video and snapshots work in any mode, for `admin` and `viewer` alike. go2rtc dials a camera only while someone watches, so a disarmed home streams nowhere when nobody looks, and nothing is recorded until you arm. The journal notes each look with the camera and the person.
 
+## Turning a camera
+
+An admin turns a camera that has `ptz` on, in any mode, while watching it live. Sentinela speaks ONVIF to the camera, port 2020 on a Tapo, through the tunnel. A step turns about 12° left or right, or 10° up or down, on a Tapo C210, then stops by itself. A move turns as long as the button stays pressed: the web app repeats it every half second, and a move that nobody repeats stops after 1.5 seconds, so a lost connection never leaves the camera spinning. A stop ends it at once.
+
+Each turn tells the detectors that the view changed, so they drop the background they learned and the turn itself raises no alarm. The journal notes each step and each move with the camera, the direction, the person, and whether the bot or the web app asked. A camera that doesn't answer, or refuses its account, gets you a 503 with the reason within a few seconds.
+
 ## API
 
 Every path but the sign-in needs a session. Times are milliseconds since the Unix epoch.
@@ -52,6 +58,9 @@ Every path but the sign-in needs a session. Times are milliseconds since the Uni
 | `GET /api/cameras` | signed in | the cameras: name, zones, on or off, whether they turn |
 | `GET /api/cameras/{name}/snapshot?sub=true` | signed in | a JPEG of the main stream, or of the substream |
 | `GET /api/cameras/{name}/live?sub=true` | signed in | a WebSocket: send `{"type":"mse","value":"avc,mp4a"}`, get the MIME type, then MP4 |
+| `POST /api/cameras/{name}/turn/step` `{"direction": "left"}` | admin | a short turn: `left`, `right`, `up`, or `down`. 204 once it stopped |
+| `POST /api/cameras/{name}/turn/move` `{"direction": "left"}` | admin | turns for 1.5 s, repeat it to keep turning |
+| `POST /api/cameras/{name}/turn/stop` | admin | stops the turn |
 | `GET /api/incidents?before=…&limit=20` | signed in | incidents, newest first |
 
 The cameras' link status, the tunnel's, clips, and calibration come with the tasks that bring them.

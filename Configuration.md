@@ -137,6 +137,8 @@ ptz = false               # it doesn't turn: no arrows in the bot and the web ap
 
 The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for the main stream and `/stream2` for the substream from `[camera_account]`. Any other camera gives its full `url` and, if it has one, `sub_url`. A camera's own `user` and `password` win over `[camera_account]`. `ptz` says whether the camera turns, so the bot and the web app show the arrows: Tapo cameras do by default, others don't.
 
+A camera turns through its ONVIF service on the same host and with the same account: port 2020 on a Tapo, 80 on any other camera, or the port in `onvif_port`. Behind the tunnel the router has to let that port through too ([Tunnel](Tunnel)). How the turns work: [Web](Web#turning-a-camera).
+
 ## Telegram users
 
 The bot serves a list of people. Each gives a numeric `id` or a `username` (5–32 letters, digits, and underscores, with or without the @), and a role: `admin` arms, disarms, and watches, `viewer` gets the alerts and watches. `language` (`en`, `es`, or `ru`) and `min_severity` (`info`, `warning`, or `critical`) choose how the alerts come: [Notifications](Notifications) explains them, with `[notify]` and the webhooks.
