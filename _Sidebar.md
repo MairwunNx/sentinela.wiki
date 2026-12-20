@@ -7,6 +7,7 @@
 - [Guard](Guard)
 - [Notifications](Notifications)
 - [Recording](Recording)
+- [Telegram bot](Telegram-bot)
 - [Tunnel](Tunnel)
 - [Web](Web)
 

@@ -55,7 +55,7 @@ Each camera's threshold is 20 dB over the background (`sound_threshold_db`) unti
 
 A calibration listens to every camera's background for 30 minutes (`calibration_minutes`), in any mode: go2rtc opens the substream for it and closes it after. Run it when the home is as it will be while you're away: empty, the windows as you leave them, the fridge on. For each camera it keeps the median level (the background), the 95th and 99th percentiles, the loudest window, and a suggested threshold: how far the quiet home rose over its background once in a thousand windows, plus 6 dB, within 6–40 dB. The result comes to you as a notification. Nothing changes until you confirm it or set your own.
 
-- In Telegram, `/calibrate` or `/calibrate 10` starts it, `/calibrate apply` takes the suggestions.
+- In Telegram, `/calibrate` shows each camera's background, threshold, and suggestion with the buttons “🎧 Listen” and “✅ Take the suggestions”. `/calibrate 10` listens for 10 minutes, `/calibrate apply` takes the suggestions, and `/calibrate hallway 25` sets one camera's threshold by hand ([Telegram bot](Telegram-bot)).
 - In the [web app](Web) and its API, `POST /api/calibration` starts it, `GET /api/calibration` shows the thresholds and the latest run, and `PUT /api/calibration/thresholds` saves them.
 - On the machine itself:
 

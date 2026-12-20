@@ -10,7 +10,7 @@ Sentinela tells you what happens through channels: Telegram and webhooks today, 
 | `warning` | Someone came in through an entry zone: time to disarm. Or one camera or the router went silent |
 | `critical` | The alarm, or every camera went silent at once: no link or no power at home |
 
-An alert about an intrusion carries two buttons: “✅ It's me – disarm” and “🔇 Pause for 15 min”. A channel without buttons, such as a webhook, gets a link to the web app for each instead. While a [pause](Guard) runs, alerts stay in the log, except a silent home: the [link home](Guard#the-link-home) is no false alarm of a detector.
+An alert about an intrusion carries the buttons “✅ It's me – disarm”, “🔇 Pause for 15 min”, and “📸 Snapshots”, and the alarm also “👌 Got it”, which stops its repeat every 30 seconds ([Telegram bot](Telegram-bot#alerts)). A channel without buttons, such as a webhook, gets a link to the web app for each instead. While a [pause](Guard) runs, alerts stay in the log, except a silent home: the [link home](Guard#the-link-home) is no false alarm of a detector.
 
 Alerts of one incident belong together. When the entry delay ends in the alarm, the alarm comes as a new message, so your phone rings. A later alert of the same or a lower severity rewrites the incident's first message where the channel can edit it.
 
@@ -29,24 +29,11 @@ language = "en"
 web_url = "https://sentinela.example.com"   # where a channel without buttons links its actions
 ```
 
-Only users with an `id` get alerts for now. A user given by `username` joins once the bot learns the ID.
+A user given by `username` gets alerts once they press Start in the bot, which binds the name to their ID ([Telegram bot](Telegram-bot#a-username-binds-once)). Each person can choose their own language with `/language`.
 
 ## Telegram
 
-Set the bot's token in `TELEGRAM_BOT_TOKEN` and list the people in `[[telegram.users]]` ([Configuration](Configuration)). The bot reads commands by long polling, so no port opens. It answers only the users in the list:
-
-| Command | Does |
-|---|---|
-| `/status` | Says the mode and the pause |
-| `/arm` | Arms, after the exit delay |
-| `/disarm` | Disarms |
-| `/mute [minutes]` | Pauses alerts, 15 minutes by default, `/mute 0` ends the pause |
-| `/calibrate [minutes]` | Listens to the background for the sound thresholds, 30 minutes by default ([Detection](Detection)) |
-| `/calibrate apply` | Takes the latest calibration's suggested thresholds |
-
-A `viewer` gets the alerts and `/status`, and only an `admin` changes the guard or calibrates. A stranger gets a refusal, and the log records the attempt. The buttons and the commands run the same actions as the web app and `/local/…`, and the journal records them with the actor `bot`.
-
-Each button is signed and works for a day. The key lives in the database, so a button sent before a restart or an update still works after it.
+Set the bot's token in `TELEGRAM_BOT_TOKEN` and list the people in `[[telegram.users]]` ([Configuration](Configuration)). The bot's commands, buttons, keyboard, and the alarm's repeat are on [Telegram bot](Telegram-bot).
 
 ## Webhooks
 

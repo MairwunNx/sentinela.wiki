@@ -145,7 +145,7 @@ A camera turns through its ONVIF service on the same host and with the same acco
 
 ## Telegram users
 
-The bot serves a list of people. Each gives a numeric `id` or a `username` (5–32 letters, digits, and underscores, with or without the @), and a role: `admin` arms, disarms, and watches, `viewer` gets the alerts and watches. `language` (`en`, `es`, or `ru`) and `min_severity` (`info`, `warning`, or `critical`) choose how the alerts come: [Notifications](Notifications) explains them, with `[notify]` and the webhooks.
+The bot serves a list of people. Each gives a numeric `id` or a `username` (5–32 letters, digits, and underscores, with or without the @), and a role: `admin` arms, disarms, and watches, `viewer` gets the alerts and watches. `language` (`en`, `es`, or `ru`) and `min_severity` (`info`, `warning`, or `critical`) choose how the alerts come: [Notifications](Notifications) explains them, with `[notify]` and the webhooks. A `username` binds to its ID when the person first presses Start in the bot, and each person can change their language with `/language`: [Telegram bot](Telegram-bot).
 
 ```toml
 [[telegram.users]]
@@ -163,7 +163,7 @@ role = "viewer"
 
 ```toml
 [web]
-public_url = "https://sec.example.com"   # the sign-in in a browser needs it, and TELEGRAM_LOGIN_SECRET
+public_url = "https://sec.example.com"   # the sign-in in a browser needs it, and TELEGRAM_LOGIN_SECRET. The bot's /live and /archive open it
 session_days = 30                        # 1–365
 init_data_max_age_seconds = 3600         # 60–86400: how old the Mini App's launch data may be
 client_ip_header = "CF-Connecting-IP"    # only behind a proxy nobody can get around
