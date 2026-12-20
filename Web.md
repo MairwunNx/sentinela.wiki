@@ -1,6 +1,6 @@
 # Web
 
-The web app opens two ways: as a site in any browser, and as a Mini App inside Telegram. Both sign in with Telegram, and both let in only the people of [`telegram.users`](Configuration#telegram-users), with the same role: `admin` arms, disarms, pauses, and watches, `viewer` watches and changes nothing.
+The web app opens two ways: as a site in any browser, and as a Mini App inside Telegram. Both sign in with Telegram, and both let in only the people of [`telegram.users`](Configuration#telegram-users), with the same role: `admin` arms, disarms, pauses, and watches, `viewer` watches and changes nothing. A person listed by `username` signs in once they have pressed Start in the bot, which binds the name to their ID: whoever takes that username later doesn't get in ([Telegram bot](Telegram-bot#a-username-binds-once)).
 
 Without a sign-in the site shows the sign-in page for every path and nothing else: no script of the app, no API answer but 401.
 

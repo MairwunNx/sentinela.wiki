@@ -19,7 +19,7 @@ The bot is how Sentinela reaches you and how you run it from your phone. Each ho
    ```
 
 3. Each person opens the bot and presses **Start**. Telegram lets a bot write only to those who wrote to it first: until then the person can't get alerts. `/status` and the log at every start name who hasn't pressed it yet.
-4. Optional: `web.public_url` turns on the menu button and `/live` and `/archive`, which open the [web app](Web) inside Telegram.
+4. Optional: `web.public_url` turns on the menu button and `/live`, which open the [web app](Web) inside Telegram.
 
 At its start Sentinela sets the command menu in English, Spanish, and Russian and, with `web.public_url`, the menu button that opens the web app.
 
@@ -40,7 +40,7 @@ After `/start` a keyboard stays under the chat: 🛡 Arm, 🔓 Disarm, 📊 Stat
 | `/disarm` | Disarms | admin |
 | `/snap [camera]` | A full-size picture of every camera, in albums of up to 10, then a row per camera: take it again or turn it | everyone |
 | `/clip [camera] [minutes]` | The last 1–10 minutes of a camera's recording as a video with sound, 1 minute of the first camera by default | everyone |
-| `/live`, `/archive` | Open the web app on the live video or the recordings | everyone |
+| `/live` | Opens the web app on the live video | everyone |
 | `/mute [minutes]` | Pauses alerts, 15 minutes by default, `/mute 0` ends the pause | admin |
 | `/triggers` | What raises the alarm, with a switch for each: a person, motion, sound, an entry sensor | admin |
 | `/calibrate` | Each camera's background, threshold, and suggestion, with “🎧 Listen” and “✅ Take the suggestions” ([Detection](Detection)) | everyone sees, admin changes |
@@ -52,7 +52,7 @@ The arrows under a picture turn a camera that has `ptz` one step, then the bot s
 
 ## Alerts
 
-An intrusion's alert comes with a picture of the camera that saw it and the buttons “✅ It's me – disarm”, “🔇 Pause for 15 min”, and “📸 Snapshots”. While the intrusion goes on, each new trigger rewrites the same message with the latest one and the count, instead of a new message.
+An intrusion's alert comes with a picture of the camera that saw it and the buttons “✅ It's me – disarm”, “🔇 Pause for 15 min”, and “📸 Snapshots”. When that camera has `ptz`, its arrows follow in one row: each press turns it a step and sends a new picture. While the intrusion goes on, each new trigger rewrites the same message with the latest one and the count, instead of a new message.
 
 The alarm adds “👌 Got it”. Until somebody presses it, the alarm comes again every 30 seconds as a new message, so the phone rings again, at most 10 times. The first press from any listed person stops the repeats for everyone and rewrites the message with who took it. A later press answers who took it already.
 
