@@ -6,11 +6,11 @@ Sentinela tells you what happens through channels: Telegram and webhooks today, 
 
 | Severity | When |
 |---|---|
-| `info` | The exit delay is over and the guard is on. Telegram delivers it without a sound |
-| `warning` | Someone came in through an entry zone: time to disarm |
-| `critical` | The alarm |
+| `info` | The exit delay is over and the guard is on, or a lost camera or the link home is back. Telegram delivers it without a sound |
+| `warning` | Someone came in through an entry zone: time to disarm. Or one camera or the router went silent |
+| `critical` | The alarm, or every camera went silent at once: no link or no power at home |
 
-An alert about an intrusion carries two buttons: “✅ It's me – disarm” and “🔇 Pause for 15 min”. A channel without buttons, such as a webhook, gets a link to the web app for each instead. While a [pause](Guard) runs, alerts stay in the log.
+An alert about an intrusion carries two buttons: “✅ It's me – disarm” and “🔇 Pause for 15 min”. A channel without buttons, such as a webhook, gets a link to the web app for each instead. While a [pause](Guard) runs, alerts stay in the log, except a silent home: the [link home](Guard#the-link-home) is no false alarm of a detector.
 
 Alerts of one incident belong together. When the entry delay ends in the alarm, the alarm comes as a new message, so your phone rings. A later alert of the same or a lower severity rewrites the incident's first message where the channel can edit it.
 

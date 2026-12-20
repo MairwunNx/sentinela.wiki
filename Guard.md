@@ -41,11 +41,13 @@ A pause silences notifications for up to a day, while the guard keeps watching a
 
 While the home is guarded, Sentinela keeps each camera's main stream and substream open in go2rtc. Disarmed, it lets go2rtc close them, so the cameras stream nowhere. Every 10 seconds it reads when each camera last sent a frame and a sound, connects to the camera's RTSP port through the tunnel, and pings your router at the tunnel's far end.
 
-- One camera silent for 30 seconds: an `offline` event of high severity, with the camera's name and what failed, the port or the frames.
+- One camera silent for 30 seconds: an `offline` event of high severity, with the camera's name and what failed, the port or the frames. The router alone counts the same.
 - Every camera and the router at once: one `offline` event, CRITICAL, “No link or no power at home”. Without a UPS a power cut takes the cameras and the router down together, and from the outside a cut, a cut cable, and a Wi-Fi jammer look the same. The last frames are on the server by then.
 - The link back: an `online` event that says how long it was gone.
 
-An outage lasts until a camera proves it's back: its port answers and a new frame comes. Sentinela keeps the outages in its database, so a restart neither repeats the alarm nor ends an outage by mistake. Disarmed, a silent camera is no outage. `[link]` in [Configuration](Configuration) sets the periods and the router.
+Each of them reaches you on every channel too: a lost camera or router as a `warning`, a silent home as `critical`, the return as `info`. The return closes the message about the loss where the channel can edit it. A pause mutes a lost camera or router, but never a silent home: that may be someone who cut the power, and nothing else would tell you.
+
+An outage lasts until a camera proves it's back: its port answers and a new frame comes. Sentinela keeps the outages in its database, so a restart neither repeats the alarm nor ends an outage by mistake. Disarmed, a silent camera is no outage and reaches only the log. `[link]` in [Configuration](Configuration) sets the periods and the router.
 
 You arm with a camera out of reach only on purpose: `/local/arm` answers 409 and names the camera, and `/local/arm?confirm=true` arms without it. The journal notes which cameras were missing.
 
