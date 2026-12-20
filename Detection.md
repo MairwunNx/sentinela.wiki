@@ -1,6 +1,6 @@
 # Detection
 
-While the home is guarded, Sentinela watches and listens to each enabled camera's substream and sends `motion` and `sound` events. Disarmed, it decodes nothing. The events reach the [guard](Guard), which keeps them and raises the alarm when their kind is one of the alarm triggers. By default neither motion nor sound is: add them in `[alarm]` once the thresholds fit your home.
+While the home is guarded, Sentinela watches and listens to each enabled camera's substream and sends `motion`, `person`, and `sound` events. Disarmed, it decodes nothing. The events reach the [guard](Guard), which keeps them and raises the alarm when their kind is one of the alarm triggers. By default a person is, and neither motion nor sound: add them in `[alarm]` once the thresholds fit your home.
 
 Detection runs in every guarded mode, from the exit delay through the alarm, so an intrusion keeps its trail of events. It reads the substreams from go2rtc's RTSP server, so go2rtc stays the cameras' only client: set `go2rtc.url`, and `go2rtc.rtsp_url` if the RTSP server isn't on port 8554 of the same host.
 
@@ -26,6 +26,24 @@ areas = [{ zone = "entry", rect = [0.4, 0.1, 0.6, 0.65] }]   # the front door; t
 ```
 
 A frame of the substream, `GET /api/cameras/{name}/snapshot?sub=true` in the [web app](Web), shows what the camera sees: measure the rectangles on it.
+
+## People
+
+Motion wakes the person detector on that camera. It reads the substream in colour, 3 frames a second at 1280 × 720, and asks a model who is in the picture, until the motion has been gone for `watch_seconds`. A quiet home runs no model at all.
+
+A person in at least `hits` of the last `window` frames, 2 of 4 by default, is a `person` event: “A person, 83 % sure, in 2 of the last 4 frames”. Its zone is the one under the person's feet, so someone at the front door starts the entry delay, and a person whose feet stand under a mask doesn't count. While people stay, the next event comes after `repeat_seconds`. The event carries a still of the frame with a red frame around everyone found, and the alert takes it along: the channels that show photos, such as Telegram, send it with the alarm. The stills stay in `<data_dir>/snapshots` for a week.
+
+The model is D-FINE-N, trained on COCO, under Apache-2.0. The image builds it while it's built: it downloads the published weights at a pinned revision, checks their SHA-256, and exports them to ONNX with `scripts/export_detector.py`. ONNX Runtime runs it on one thread, and one picture at a time goes through it, so however many cameras move, the detector takes one core at most.
+
+| `input` | A frame on one core of an AMD EPYC Rome | What it finds |
+|---|---|---|
+| 640 (default) | 0.19 s | People across a living room, 80–84 % sure |
+| 416 | 0.08 s | The same people, 67–75 % sure |
+| 320 | 0.07 s | Not everyone, about 52 % sure |
+
+At 640 and 3 frames a second, one camera that moves takes about 60 % of a core, and two at once take the whole core, each at about 2.5 frames a second. The model adds 100–150 MB of memory, and each camera it looks at adds an FFmpeg of 30–50 MB: give the container at least 512 MB.
+
+Any detector of the DETR family in ONNX fits: D-FINE, DEIM, or RT-DETR exported from Hugging Face Transformers. It takes `pixel_values`, the picture stretched to a square of `input` pixels with RGB from 0 to 1, and gives `logits` (queries × classes, before the sigmoid) and `pred_boxes` (each query's centre, width, and height, in fractions of the picture). Point `model` at it, `labels` at a text file with one label a line in the order of its classes, and `label` at the one that means a person. With the model or the labelmap missing, Sentinela warns and runs without person detection, and so it does with `detection.motion` off, since the detector waits for motion.
 
 ## Sound
 
@@ -73,6 +91,24 @@ sound_threshold_db = 20       # over the background, until a calibration
 calibration_minutes = 30
 ```
 
+`[people]` sets the person detector:
+
+```toml
+[people]
+enabled = true
+model = "/usr/local/share/sentinela/dfine-n-coco.onnx"   # the image's model
+labels = "/usr/local/share/sentinela/coco-labels.txt"    # one label a line, in the model's order
+label = "person"
+input = 640                   # 160–1280 pixels: the square the model sees
+confidence_percent = 50       # how sure the model must be
+fps = 3                       # frames a second while something moves, 1–10
+width = 1280                  # the frames' and the stills' size
+height = 720
+hits = 2                      # a person in at least hits
+window = 4                    # of the last window frames
+watch_seconds = 10            # how long it looks after the motion ends
+```
+
 ## Resources
 
-Two Tapo cameras at the defaults, with a 1280 × 720 substream at 25 frames a second, take about 7 % of one core of an Apple M4 and about 130 MB of memory: FFmpeg decodes each substream on one thread, and Sentinela compares the frames and measures the sound. Expect two or three times the CPU on an older server core. A larger `width` and `height` or more `fps` cost more, the decoding of the substream costs the most.
+The person detector's cost is under [People](#people). Two Tapo cameras at the defaults, with a 1280 × 720 substream at 25 frames a second, take about 7 % of one core of an Apple M4 and about 130 MB of memory: FFmpeg decodes each substream on one thread, and Sentinela compares the frames and measures the sound. Expect two or three times the CPU on an older server core. A larger `width` and `height` or more `fps` cost more, the decoding of the substream costs the most.

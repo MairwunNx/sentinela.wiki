@@ -139,7 +139,7 @@ The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for t
 
 ## Detection
 
-`[detection]` sets the motion and sound detectors that run while the home is guarded, and `go2rtc.rtsp_url` where they read the substreams: the host of `go2rtc.url` with port 8554 by default. [Detection](Detection) lists every setting and explains the calibration of the sound thresholds.
+`[detection]` sets the motion and sound detectors that run while the home is guarded, and `go2rtc.rtsp_url` where they read the substreams: the host of `go2rtc.url` with port 8554 by default. `[people]` sets the person detector, which motion wakes: the model, its labelmap, how sure it must be, and how many frames must show a person. [Detection](Detection) lists every setting and explains the calibration of the sound thresholds.
 
 A camera turns through its ONVIF service on the same host and with the same account: port 2020 on a Tapo, 80 on any other camera, or the port in `onvif_port`. Behind the tunnel the router has to let that port through too ([Tunnel](Tunnel)). How the turns work: [Web](Web#turning-a-camera).
 
