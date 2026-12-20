@@ -57,6 +57,31 @@ show interface Wireguard0
 
 A transparent proxy on the router, such as sing-box with `redirect` and `tproxy`, usually skips private addresses, so it leaves the camera traffic alone. If it also proxies the router's own traffic, exclude the server's address, or every proxy restart drops the tunnel until the next keepalive.
 
+## Behind a proxy in Docker
+
+`deploy/compose.yaml` publishes Sentinela's port 8080 on the server's `127.0.0.1`, which suits a reverse proxy on the host itself. A proxy such as Traefik that runs in Docker reaches services on its own network instead. Don't attach `wg` to that network: the whole namespace would join it, go2rtc's API and the tunnel included.
+
+Put a small TCP relay on both networks instead. It passes the site and, for a Prometheus on the same network, the metrics, and nothing else. WebSockets and headers pass untouched, and socat looks `wg` up on each connection, so a new `wg` container needs no restart of the relay:
+
+```yaml
+  sentinela-edge:
+    image: alpine/socat:1.8.1.3
+    restart: unless-stopped
+    init: true
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while :; do socat TCP-LISTEN:9464,fork,reuseaddr TCP:wg:9464; sleep 1; done &
+        exec socat TCP-LISTEN:8080,fork,reuseaddr TCP:wg:8080
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sentinela.rule: Host(`sec.example.com`)
+      traefik.http.services.sentinela.loadbalancer.server.port: "8080"
+```
+
+Drop the `127.0.0.1:8080:8080` line from `wg` then. Keep 9464 off every network that strangers' containers share: the metrics show whether anyone is home. Every visitor now comes from the relay's address, so set `web.client_ip_header` as [Web](Web#sessions) explains.
+
 ## Check it
 
 - `docker compose exec wg wg show wg0`: the router's peer has a `latest handshake` under two minutes old.
