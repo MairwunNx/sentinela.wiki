@@ -3,6 +3,7 @@
 **Set it up**
 - [Configuration](Configuration)
 - [Database](Database)
+- [Detection](Detection)
 - [Guard](Guard)
 - [Notifications](Notifications)
 - [Tunnel](Tunnel)

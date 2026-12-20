@@ -62,5 +62,8 @@ Every path but the sign-in needs a session. Times are milliseconds since the Uni
 | `POST /api/cameras/{name}/turn/move` `{"direction": "left"}` | admin | turns for 1.5 s, repeat it to keep turning |
 | `POST /api/cameras/{name}/turn/stop` | admin | stops the turn |
 | `GET /api/incidents?before=…&limit=20` | signed in | incidents, newest first |
+| `GET /api/calibration` | signed in | each camera's sound threshold and the latest calibration ([Detection](Detection)) |
+| `POST /api/calibration` `{"minutes": 30}` | admin | starts a calibration, the body is optional |
+| `PUT /api/calibration/thresholds` `{"thresholds": {"hallway": 18.5}}` or `{"apply": "suggested"}` | admin | saves the thresholds, `null` goes back to the config's |
 
-The cameras' link status, the tunnel's, clips, and calibration come with the tasks that bring them.
+The cameras' link status, the tunnel's, and clips come with the tasks that bring them.

@@ -41,8 +41,10 @@ Set the bot's token in `TELEGRAM_BOT_TOKEN` and list the people in `[[telegram.u
 | `/arm` | Arms, after the exit delay |
 | `/disarm` | Disarms |
 | `/mute [minutes]` | Pauses alerts, 15 minutes by default, `/mute 0` ends the pause |
+| `/calibrate [minutes]` | Listens to the background for the sound thresholds, 30 minutes by default ([Detection](Detection)) |
+| `/calibrate apply` | Takes the latest calibration's suggested thresholds |
 
-A `viewer` gets the alerts and `/status`, and only an `admin` changes the guard. A stranger gets a refusal, and the log records the attempt. The buttons and the commands run the same actions as the web app and `/local/…`, and the journal records them with the actor `bot`.
+A `viewer` gets the alerts and `/status`, and only an `admin` changes the guard or calibrates. A stranger gets a refusal, and the log records the attempt. The buttons and the commands run the same actions as the web app and `/local/…`, and the journal records them with the actor `bot`.
 
 Each button is signed and works for a day. The key lives in the database, so a button sent before a restart or an update still works after it.
 

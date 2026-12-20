@@ -135,7 +135,11 @@ enabled = false           # stays in the file, pulls no stream
 ptz = false               # it doesn't turn: no arrows in the bot and the web app
 ```
 
-The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for the main stream and `/stream2` for the substream from `[camera_account]`. Any other camera gives its full `url` and, if it has one, `sub_url`. A camera's own `user` and `password` win over `[camera_account]`. `ptz` says whether the camera turns, so the bot and the web app show the arrows: Tapo cameras do by default, others don't.
+The `tapo` profile builds `rtsp://<user>:<password>@<address>:554/stream1` for the main stream and `/stream2` for the substream from `[camera_account]`. Any other camera gives its full `url` and, if it has one, `sub_url`. A camera's own `user` and `password` win over `[camera_account]`. `ptz` says whether the camera turns, so the bot and the web app show the arrows: Tapo cameras do by default, others don't. `mask` hides parts of the picture from the motion detector, and `areas` give parts of it to a zone: [Detection](Detection) shows both.
+
+## Detection
+
+`[detection]` sets the motion and sound detectors that run while the home is guarded, and `go2rtc.rtsp_url` where they read the substreams: the host of `go2rtc.url` with port 8554 by default. [Detection](Detection) lists every setting and explains the calibration of the sound thresholds.
 
 A camera turns through its ONVIF service on the same host and with the same account: port 2020 on a Tapo, 80 on any other camera, or the port in `onvif_port`. Behind the tunnel the router has to let that port through too ([Tunnel](Tunnel)). How the turns work: [Web](Web#turning-a-camera).
 

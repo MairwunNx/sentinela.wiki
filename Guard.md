@@ -12,7 +12,7 @@ Sentinela guards your home in one of five modes. It keeps the mode in its databa
 
 ## What raises the alarm
 
-By default a person and an opened door (a contact sensor) raise the alarm. Motion and sound are only kept as events while the home is guarded, since light, pets, and the street set them off. Choose your own set in [Configuration](Configuration):
+By default a person and an opened door (a contact sensor) raise the alarm. Motion and sound are only kept as events while the home is guarded, since light, pets, and the street set them off: [Detection](Detection) explains how to tune them first. Choose your own set in [Configuration](Configuration):
 
 ```toml
 [alarm]
