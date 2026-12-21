@@ -19,7 +19,7 @@ The bot is how Sentinela reaches you and how you run it from your phone. Each ho
    ```
 
 3. Each person opens the bot and presses **Start**. Telegram lets a bot write only to those who wrote to it first: until then the person can't get alerts. `/status` and the log at every start name who hasn't pressed it yet.
-4. Optional: `web.public_url` turns on the menu button and `/live`, which open the [web app](Web) inside Telegram. Without it, `/live` lists the steps to get an address.
+4. Optional: `web.public_url` turns on the menu button, `/live`, and `/archive`, which open the [web app](Web) inside Telegram. Without it, `/live` lists the steps to get an address.
 
 At its start Sentinela sets the command menu in English, Spanish, and Russian and, with `web.public_url`, the menu button that opens the web app.
 
@@ -41,6 +41,7 @@ After `/start` a keyboard stays under the chat: 🛡 Arm, 🔓 Disarm, 📊 Stat
 | `/snap [camera]` | A full-size picture of every camera, in albums of up to 10, then a row per camera: take it again or turn it | everyone |
 | `/clip [camera] [minutes]` | The last 1–10 minutes of a camera's recording as a video with sound, 1 minute of the first camera by default | everyone |
 | `/live` | Opens the web app on the live video | everyone |
+| `/archive` | Opens the web app on the archive of the recordings | everyone |
 | `/mute [minutes]` | Pauses alerts, 15 minutes by default, `/mute 0` ends the pause | admin |
 | `/triggers` | What raises the alarm, with a switch for each: a person, motion, sound, an entry sensor | admin |
 | `/calibrate` | Each camera's background, threshold, and suggestion, with “🎧 Listen” and “✅ Take the suggestions” ([Detection](Detection)) | everyone sees, admin changes |

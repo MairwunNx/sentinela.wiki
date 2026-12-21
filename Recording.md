@@ -61,8 +61,12 @@ The web app reads the recordings through the API, signed in, with times in milli
 |---|---|
 | `GET /api/recordings?camera=hallway&from=…&to=…` | stretches of recording without a break, by camera and stream, over the last day by default and up to 7 days |
 | `GET /api/cameras/{name}/clip?from=…&to=…` | one MP4 of the span, up to an hour |
+| `GET /api/cameras/{name}/archive.m3u8?from=…&to=…&stream=sub` | an HLS playlist of one stream over up to 6 hours, `sub` by default or `main` |
+| `GET /api/recordings/segments/{id}`, `…/{id}/init` | a segment as fragmented MP4, and the init a player needs in front of it |
 
 A clip is the segments as they are, put into a plain MP4 with its index in front, so a player starts before the whole file arrives. Nothing is encoded again. It takes the main stream when that fits in 50 MB, what Telegram takes from a bot, and the substream when it doesn't. `X-Sentinela-Stream` names the one it took, and the journal notes who took the clip.
+
+The archive in the [web app](Web#the-page) plays through the playlist: hls.js in most browsers, Safari's own player on an iPhone or a Mac. Sentinela builds it from the segment index, so it needs no FFmpeg and no copy of the video. A new init after a reconnection, or a gap in the recording, starts a new run with its date, so the player always knows the moment on screen. Each segment comes from the upload queue or the bucket, and one that no longer matches its SHA-256 answers 409. A segment never changes, so the browser keeps it for a day. The journal notes who opened which span, as for a clip.
 
 On the server itself:
 
